@@ -1,0 +1,445 @@
+{
+ "title": "준동사 ① to부정사 · 동명사",
+ "lessons": [
+  {
+   "no": 1,
+   "title": "준동사란? – 동사를 다른 품사로 바꾸는 장치",
+   "tags": [
+    "중등",
+    "고등"
+   ],
+   "c": [
+    "•  문장의 서술부('~다')를 맡는 진짜 동사 = 정동사   /   동사의 모양을 바꿔 명사·형용사·부사로 쓰는 것 = 준동사",
+    "•  준동사 3총사: to부정사, 동명사, 분사   (우리말: 달리다 → 달리기 / 달리는 소년 / 달리기 위해서)",
+    "•  준동사는 동사 출신이라 동사의 성질 3가지를 그대로 가진다:  ① 의미상 주어  ② 시제(선후 관계)  ③ 능동·수동",
+    "•  하지만 문장에서 동사 역할은 절대 못 한다! 이미 다른 품사로 변신했기 때문",
+    "EJ 설명",
+    "▶ 한 문장 한 동사\t접속사·관계사가 없으면 정동사는 하나. 나머지 동사는 전부 준동사로!",
+    "▶ 수능 1순위\t밑줄이 동사에 있으면 → 정동사 자리인지 준동사 자리인지부터 판단",
+    "ex)  The man standing there is my uncle.  (standing 준동사 / is 정동사)",
+    "ex)  To learn languages takes time.  (To learn = 주어, takes = 정동사)",
+    "▶ 동사 성질\t의미상 주어(for 목적격 / 소유격), 시제(to have p.p. / having p.p.), 태(to be p.p. / being p.p.)",
+    "시험은 이렇게 나온다",
+    "① 문장에 정동사가 없는데 준동사만 있는 문장 / 정동사가 두 개인 문장 고치기 (고등 어법 단골)",
+    "② 준동사의 의미상 주어·시제·태를 묻는 문제 (고1~고3 내신)"
+   ]
+  },
+  {
+   "no": 2,
+   "title": "to부정사 – 명사적 용법 (~하는 것, ~하기)",
+   "tags": [
+    "중등",
+    "고등"
+   ],
+   "c": [
+    "•  부정사(不定詞) = 품사가 정해지지 않은 말 → 명사·형용사·부사 3가지로 다 쓰인다",
+    "•  to + 동사원형 = to부정사   /   to 없이 동사원형만 = 원형부정사 (지각동사·사역동사·help 뒤)",
+    "•  명사적 용법: 명사처럼 주어, 목적어, 보어 자리에 온다",
+    "•  To design my bags is interesting.  (주어)",
+    "•  My dream is to design my bags.  (보어)",
+    "•  I like to design my bags.  (목적어)",
+    "•  To admit your mistakes takes courage.  (주어 → 단수 동사)",
+    "•  Her goal is to finish the marathon in under four hours.",
+    "•  We decided not to give up.  (부정: not + to-V)",
+    "의문사 + to부정사 = 의문사 + 주어 + should + 동사원형   중등 빈출",
+    "T:형태 | 뜻 | 예",
+    "T:how + to-V | 어떻게 ~할지, ~하는 방법 | how to use the computer",
+    "T:what + to-V | 무엇을 ~할지 | what to do, what to wear",
+    "T:when + to-V | 언제 ~할지 | when to start",
+    "T:where + to-V | 어디서 ~할지 | where to park",
+    "T:who(m) + to-V | 누가(누구를) ~할지 | who to speak to",
+    "T:which + to-V | 어느 것을 ~할지 | which to choose",
+    "T:whether + to-V | ~할지 말지 | whether to laugh or cry",
+    "T:why + to-V | 절대 X! | –",
+    "•  She taught me how to cook chicken soup.",
+    "=  She taught me how I should cook chicken soup.",
+    "•  I don't know what to do.",
+    "=  I don't know what I should do.",
+    "•  Will you show me which bus to take?  (의문사 + 명사 + to-V)",
+    "•  We haven't decided what time to meet.",
+    "•  I can't decide whether to accept the offer or not.",
+    "EJ 설명",
+    "▶ 절로 바꿀 때\t주어는 문맥상 할 사람으로! Let's → we / teach me → I / tell us → we",
+    "▶ why\twhy to-V는 없다 → why we should ~ 로 써야 함",
+    "가주어 it / 가목적어 it   중등 빈출    고등 빈출",
+    "EJ 설명",
+    "▶ 가주어 it\t주어가 길면 it을 앞에, 진짜 주어(to-V, that절)는 뒤로 → It is ~ to-V / It is ~ that S V",
+    "▶ 가목적어 it\t5형식에서 목적어가 길면: S + make / find / think / believe / consider + it + 보어 + to-V",
+    "▶ 시간이 걸리다\tIt takes + 사람 + 시간 + to-V  =  It takes + 시간 + for 사람 + to-V",
+    "▶ 주의\t가목적어 자리에 it을 빼면 X → I found it difficult to pass the test. (found difficult to pass X)",
+    "•  To master a foreign language in a year is difficult.",
+    "=  It is difficult to master a foreign language in a year.",
+    "•  That she studies English hard is true.",
+    "=  It is true that she studies English hard.",
+    "•  I think it bad for the health to eat a lot of sweets at a time.",
+    "•  She made it a rule to keep her room clean.",
+    "•  The Internet has made it possible for people to work from anywhere.",
+    "•  Many students find it hard to concentrate after lunch.",
+    "•  It took me an hour to complete the puzzle.",
+    "=  It took an hour for me to complete the puzzle."
+   ]
+  },
+  {
+   "no": 3,
+   "title": "to부정사의 의미상 주어 – for + 목적격 / of + 목적격",
+   "tags": [
+    "중등",
+    "고등"
+   ],
+   "c": [
+    "•  to부정사의 동작을 누가 하는지 따로 밝힐 때 → to부정사 앞에 의미상 주어 (해석: 은/는/이/가)",
+    "•  일반 사람이거나 문장의 주어와 같으면 생략",
+    "•  for + 목적격: 일반 형용사 (easy, difficult, hard, possible, necessary, important, natural, dangerous …)",
+    "•  of + 목적격: 사람의 성격·태도 형용사 (kind, nice, polite, careful, careless, wise, foolish, rude, brave, generous, considerate, smart …)",
+    "EJ 설명",
+    "▶ 구별법\t'(사람)은 ~하다'가 말이 되면 of  →  You are kind. (O) → It's kind of you to help me.",
+    "말이 안 되면 for  →  Students are important. (X) → It's important for students to eat breakfast.",
+    "▶ 해석\tIt is difficult to solve this problem. (누구에게나 어렵다)  vs  It is difficult for Chloe to solve ~ (Chloe에게만)",
+    "•  It is difficult for students to solve this problem.",
+    "•  It was careless of you to lose your bag again.",
+    "•  It is easier for right-handed people to push buttons on the right. (기출)",
+    "•  It is impossible for us to make progress without practicing every day.",
+    "•  Real leaders make space for others to shine.",
+    "•  It is considerate of you not to want to trouble others.",
+    "•  The box was too heavy for the child to carry."
+   ]
+  },
+  {
+   "no": 4,
+   "title": "형용사적 용법 – (명사)를 꾸미는 to부정사 / be to 용법",
+   "tags": [
+    "중등",
+    "고등"
+   ],
+   "c": [
+    "•  명사 + to-V: 뒤에서 명사를 꾸민다 (~할, ~하는)   He has no friend to help. / I have a lot of homework to do.",
+    "•  -thing + 형용사 + to-V 어순!  something important to tell (important something X)",
+    "EJ 설명",
+    "▶ ★전치사\tto-V의 동사가 자동사면 뒤에 전치사가 붙는다 [시험 단골]",
+    "▶ 확인법\t꾸밈받는 명사를 to-V 뒤에 붙여 읽어 본다 → write with a pen / sit on a chair / live in a house",
+    "ex)  I have no pen to write with.  /  a chair to sit on  /  paper to write on  /  a house to live in  /  someone to talk to(with)",
+    "▶ 관계사절로\ta house to live in = a house in which we can live",
+    "•  I need someone to depend on.",
+    "•  There are many problems to deal with.",
+    "•  She was the first woman to win the prize.",
+    "•  I have nothing to complain about.",
+    "불완전 자동사 + to-V (주격 보어) – 숙어처럼 외우기   고등 빈출",
+    "T:형태 | 뜻 | 예",
+    "T:seem / appear to-V | ~인 것 같다, ~처럼 보이다 | He seems to be sad.",
+    "T:happen / chance to-V | 우연히 ~하다 | I happened to meet her at the station.",
+    "T:prove / turn out to-V | ~로 판명되다 | She proved to be a great singer.",
+    "T:come / get to-V | ~하게 되다 | They have come to know one another.",
+    "be + to부정사 용법 – 예·의·가·의·운   고등 빈출",
+    "T:의미 | 뜻 | 예",
+    "T:예정 | ~할 것이다 (= be going to) | All the students are to take the test this month.",
+    "T:의무 | ~해야 한다 (= should) | You are to wear the school uniforms.",
+    "T:가능 | ~할 수 있다 (주로 to be p.p. + 부정어) | Water was nowhere to be found.",
+    "T:의도 | ~하려면 (if와 함께) | If you are to pass the exam, you should study hard.",
+    "T:운명 | ~할 운명이다 | Michael Jackson was to be a superstar.",
+    "EJ 설명",
+    "▶ 외우는 법\t예·의·가·의·운 → 예정, 의무, 가능, 의도, 운명",
+    "▶ 해석\t의미가 딱 정해진 게 아니라 문맥으로 판단 (여러 해석이 가능한 경우도 많다)",
+    "▶ 시험 포인트\tbe to 용법(형용사적)인지, 그냥 보어(명사적 '~하는 것')인지 구별",
+    "ex)  Howard was to leave Korea that night.  → be to 예정 (주어 ≠ to leave)",
+    "ex)  All I had to do was to clean my room.  → 명사적 보어 (주어 = to clean)"
+   ]
+  },
+  {
+   "no": 5,
+   "title": "부사적 용법 – 목적 · 감정의 원인 · 판단 근거 · 결과 · 형용사 수식",
+   "tags": [
+    "중등",
+    "고등"
+   ],
+   "c": [
+    "T:의미 | 뜻 | 예",
+    "T:목적 | ~하기 위해서 | I went to the library to borrow books.",
+    "T:감정의 원인 | ~해서 (감정 형용사 뒤) | I was surprised to hear that.",
+    "T:판단의 근거 | ~하다니 (must be, cannot be와 함께) | He must be smart to say that.",
+    "T:형용사 수식 | ~하기에 | His handwriting is hard to read.",
+    "T:결과 | (…해서) ~하다 | He grew up to be a doctor.",
+    "T:조건 | ~한다면 [고등] | To hear them talk, you'd think they were close friends.",
+    "목적: ~하기 위해서 – 5가지 표현 모두 익히기   중등 빈출",
+    "to-V = in order to-V = so as to-V = so that S can V = in order that S can V",
+    "•  I moved to the front seat to see him.  = in order to see / so as to see / so that I could see / in order that I could see",
+    "•  She left early so as not to miss the train.  (부정: so as not to / in order not to)",
+    "결과 – grow up / live / wake up to-V,  only to-V,  never to-V   고등 빈출",
+    "•  She lived to be 100 years old.",
+    "•  He woke up to find he was alone.",
+    "•  He tried his best only to fail.",
+    "•  She left home, never to return.",
+    "EJ 설명",
+    "▶ 형용사 수식\tThis book is easy to read. = It is easy to read this book. → to read 뒤에 목적어(it) 또 쓰면 X!",
+    "ex)  This book is easy to read it. (X)",
+    "▶ only to\t'~했지만 결국 (안 좋은 결과)' → 기대와 다른 결과"
+   ]
+  },
+  {
+   "no": 6,
+   "title": "★★★★★ too ~ to / enough to / so ~ that – 시험 무조건!",
+   "tags": [
+    "중등",
+    "고등"
+   ],
+   "c": [
+    "T:형태 | 뜻 | 바꿔 쓰기",
+    "T:too + 형/부 + to-V | 너무 ~해서 …할 수 없다 | = so + 형/부 + that + S + can't / couldn't",
+    "T:형/부 + enough + to-V | …하기에 충분히 ~하다 | = so + 형/부 + that + S + can / could",
+    "•  He is too young to read the book.",
+    "=  He is so young that he can't read the book.",
+    "•  He was rich enough to buy the car.",
+    "=  He was so rich that he could buy the car.",
+    "•  The problem is too difficult for him to solve.",
+    "=  The problem is so difficult that he can't solve it.",
+    "EJ 설명",
+    "▶ enough 위치\t형용사 + enough (rich enough O / enough rich X)  /  명사는 enough + 명사 (enough money)",
+    "▶ 의미상 주어\tfor + 목적격 → that절의 주어로",
+    "▶ ★목적어\tto-V의 목적어가 문장 주어와 같으면 쓰지 않는다 → that절로 바꿀 때는 다시 살린다!",
+    "ex)  The box was too heavy for me to carry. (carry it X)  →  so heavy that I couldn't carry it.",
+    "▶ 시제\t주절이 과거면 that절도 과거 (couldn't / could)",
+    "so 가 섞인 구문 완벽 정리   중등 빈출    고등 빈출",
+    "T:형태 | 뜻 | 예",
+    "T:so + 형/부 + that S V | 너무 ~해서 …하다 | The test was so difficult that I gave up.",
+    "T:such + (a) + 형 + 명 + that S V | 너무 ~한 (명사)라서 …하다 | He asked such a foolish question that everyone laughed.",
+    "T:so that S can V | ~하기 위해서 (목적) | She studied hard so that she could pass the exam.",
+    "T:, so that S V | 그래서 (결과) | I studied hard, so that I passed the exam."
+   ]
+  },
+  {
+   "no": 7,
+   "title": "to부정사를 목적어로 쓰는 동사 · 관용표현 · 대부정사 · 원형부정사",
+   "tags": [
+    "중등",
+    "고등"
+   ],
+   "c": [
+    "•  to-V는 주로 미래, 즉 앞으로 하려는 일·아직 하지 않은 일을 뜻하는 동사와 결합",
+    "afford, agree, arrange, ask, choose, decide, desire, expect, fail, hope, learn, long, manage, mean, need, offer, plan, pretend, promise, refuse, want, wish, would like",
+    "fail to-V ~하지 못하다   manage to-V 간신히 ~해내다   can't afford to-V ~할 여유가 없다   pretend to-V ~인 척하다   refuse to-V 거절하다",
+    "to부정사 관용표현 (독립부정사)   고등 빈출",
+    "T:표현 | 뜻",
+    "T:make it a rule to-V | ~하는 것을 원칙으로 하다",
+    "T:have no choice but to-V | ~하지 않을 수 없다",
+    "T:to begin with | 우선, 첫째로",
+    "T:to say nothing of = not to mention | ~은 말할 것도 없이",
+    "T:needless to say | 말할 필요도 없이",
+    "T:to tell the truth | 사실대로 말하자면",
+    "T:to make matters worse | 설상가상으로",
+    "T:so to speak | 말하자면",
+    "T:to make a long story short | 간단히 말하자면",
+    "T:strange to say | 이상한 이야기지만",
+    "[추가] 대부정사 – to만 남기기   고등 빈출",
+    "EJ 설명",
+    "▶ 대부정사\t앞에 나온 동사(구)의 반복을 피해 to만 남긴다",
+    "ex)  A: Would you like to join us?  B: I'd love to. (= to join you)",
+    "ex)  You can stay if you want to.  /  I didn't call him, but I meant to.",
+    "▶ 주의\tto까지 지우면 X → I'd love. (X)",
+    "[추가] 원형부정사 관용표현 – to 없이 동사원형!   고등 빈출",
+    "T:표현 | 뜻",
+    "T:had better V | ~하는 게 낫다 (부정: had better not V)",
+    "T:would rather A than B | B하느니 차라리 A하겠다",
+    "T:cannot but V = cannot help -ing | ~하지 않을 수 없다",
+    "T:do nothing but V | ~하기만 하다",
+    "T:All you have to do is (to) V | ~하기만 하면 된다",
+    "•  You had better not stay up late.",
+    "•  I would rather walk than take a crowded bus.",
+    "•  She did nothing but cry all day."
+   ]
+  },
+  {
+   "no": 8,
+   "title": "완료부정사 · seem 전환 · to부정사의 수동",
+   "tags": [
+    "고등"
+   ],
+   "c": [
+    "T:형태 | 시점 | 예",
+    "T:단순부정사  to-V | 문장 동사와 같은 때 | She seems to have a boyfriend. (지금 있는 것 같다)",
+    "T:완료부정사  to have p.p. | 문장 동사보다 먼저 | She seems to have had a boyfriend. (예전에 있었던 것 같다)",
+    "T:수동  to be p.p. | ~되는 것 | He wants to be invited to the party.",
+    "T:완료 수동  to have been p.p. | (먼저) ~되었던 것 | The building seems to have been repainted.",
+    "seem / appear 문장 전환   고등 빈출",
+    "주어 + seem(s) + to-V  =  It seems that + 주어 + 동사",
+    "같은 시제 → to-V   /   that절이 더 과거 → to have p.p.",
+    "•  David seems to be sick.",
+    "=  It seems that David is sick.",
+    "•  Jack seems to have had a car accident yesterday.",
+    "=  It seems that Jack had a car accident yesterday.",
+    "•  She seemed to be tired.",
+    "=  It seemed that she was tired.",
+    "•  He seemed to have lost his way.",
+    "=  It seemed that he had lost his way.",
+    "EJ 설명",
+    "▶ 시제 비교\tseems(현재) + 과거 내용 → to have p.p.  /  seemed(과거) + 과거완료 내용 → to have p.p.",
+    "▶ 주의\t문맥으로 선후가 분명하면 단순부정사도 씀 (He is reported to escape from prison last night.)",
+    "▶ be said to\tPeople say that he was rich. = It is said that he was rich. = He is said to have been rich."
+   ]
+  },
+  {
+   "no": 9,
+   "title": "동명사의 역할 · 동명사 vs 현재분사",
+   "tags": [
+    "중등",
+    "고등"
+   ],
+   "c": [
+    "•  동명사(V-ing) = 동사로 만든 명사 → 주어, 목적어(동사·전치사의), 보어",
+    "•  동명사 주어는 단수!  Eating vegetables is good for health. (are X)  ← 고등에서도 빈출",
+    "•  동사 성질: 목적어·보어를 가지고, 부사의 수식을 받는다  (Eating quickly is not good.)",
+    "•  Speaking English is not easy.  (주어)",
+    "•  Her parents enjoy running marathons.  (동사의 목적어)",
+    "•  My mom is good at cooking Italian food.  (전치사의 목적어)",
+    "•  My goal is buying a new house.  (보어)",
+    "•  Getting enough sleep helps students remember what they learned.",
+    "명사로 굳어진 동명사 (복수형 가능)  beginning, building, drawing, ending, feeling, finding(결과), meaning, painting, saying(격언), meeting, warning, setting, serving(1인분)   ex) Our findings were recognized at last.",
+    "★★ 동명사 vs 현재분사 구별 – 중학교 시험 필수   중등 빈출",
+    "T: | 역할 | 예",
+    "T:동명사 | 명사 (~하는 것, ~하기 / ~하기 위한) | a waiting room 대기실 / a sleeping bag 침낭 / running shoes / My hobby is playing the piano.",
+    "T:현재분사 | 형용사 (~하고 있는) / 진행형 | a dancing girl / a sleeping child / She is playing the piano. / I saw him running.",
+    "EJ 설명",
+    "▶ 명사 앞 -ing\t'~를 위한(용도)'이면 동명사, '~하고 있는'이면 현재분사",
+    "▶ be + -ing\t주어 = -ing이면 동명사 보어 (My job is teaching.) / 주어가 하고 있으면 진행형 (She is teaching.)"
+   ]
+  },
+  {
+   "no": 10,
+   "title": "동명사 vs to부정사 – 목적어로 무엇을 쓸까?",
+   "tags": [
+    "중등",
+    "고등"
+   ],
+   "c": [
+    "T: | 동사 | 비고",
+    "T:동명사만 | mind, enjoy, give up, avoid, put off, escape, postpone, suggest, admit, finish, quit, deny, practice, risk, imagine, consider, appreciate, keep | MEGAPEPS / AFRICA로 외우기",
+    "T:to부정사만 | want, would like, plan, hope, promise, expect, wish, decide, need, mean, agree, offer, learn, refuse, fail, manage | 미래의 일",
+    "T:둘 다 (뜻 같음) | like, love, hate, prefer, begin, start, continue | I started exercising = to exercise",
+    "★★★ 둘 다 쓰는데 뜻이 달라지는 동사 (고등까지 출제!)   중등 빈출    고등 빈출",
+    "T:동사 | + 동명사 | + to부정사",
+    "T:remember | ~했던 것을 기억하다 (과거) | ~할 것을 기억하다 (미래)",
+    "T:forget | ~했던 것을 잊다 (과거) | ~할 것을 잊다 (미래)",
+    "T:regret | ~했던 것을 후회하다 (과거) | ~하게 되어 유감이다",
+    "T:try | (시험 삼아) ~해 보다 | ~하려고 노력하다",
+    "T:stop | ~하는 것을 멈추다 (목적어) | ~하기 위해 멈추다 (부사적 용법)",
+    "T:[추가] mean | ~을 의미하다 | ~할 작정이다",
+    "T:[추가] go on | 계속 ~하다 (하던 것을) | 이어서 (다른 일을) ~하다",
+    "•  I remember meeting her at the party.",
+    "•  Remember to lock the door when you leave.",
+    "•  I regret to tell you that you failed the test.",
+    "•  Try pressing the button again.",
+    "•  Missing the bus means waiting another 30 minutes.",
+    "•  After explaining the rules, the teacher went on to give examples.",
+    "EJ 설명",
+    "▶ 출제 포인트\tforget · remember · regret → to-V는 미래, -ing는 과거 내용이 붙었는지",
+    "▶ 단서\tyesterday, last ~ → -ing / tomorrow, next ~, when you leave → to-V",
+    "▶ stop to-V\tto-V는 stop의 목적어가 아니라 '~하기 위해' (부사적 용법)",
+    "잠깐! 다의어 appreciate – 5가지 뜻 꼭!   고등 빈출",
+    "T:뜻 | 예",
+    "T:감사하다 | We truly appreciate your help. [수능]",
+    "T:감상하다 | That is why we appreciate poetry in every life. [수능]",
+    "T:이해하다, 인정하다 | His genius was at last appreciated.",
+    "T:인식하다, 식별하다 | to appreciate small differences in sounds",
+    "T:(가치가) 오르다 | The house will appreciate in value."
+   ]
+  },
+  {
+   "no": 11,
+   "title": "동명사의 부정 · 의미상 주어 · 완료동명사 · 수동동명사",
+   "tags": [
+    "고등"
+   ],
+   "c": [
+    "•  부정: not / never + -ing   I apologize for not keeping the secret.",
+    "•  의미상 주어: 동명사 바로 앞에 소유격 또는 목적격 (해석: 은/는/이/가)",
+    "인칭대명사·사람 → 소유격(원칙)·목적격 둘 다 / 사물·부정대명사 → 목적격 / 문장 맨 앞 동명사 주어 → 소유격만",
+    "•  I am proud of being a doctor.",
+    "•  I am proud of my son('s) being a doctor.",
+    "•  I don't like his(him) coming here.",
+    "•  They complained of the bus being too crowded.",
+    "•  His being late caused us to take a taxi.",
+    "•  Doing too much computer work could lead to your wrist being hurt.",
+    "EJ 설명",
+    "▶ 전치사 + ? + -ing\t전치사와 -ing 사이에 단어가 있으면 → 그것이 의미상 주어!",
+    "▶ lead\tlead to + (명사/-ing): ~에 이르게 하다  /  lead + 목적어 + to-V: ~가 …하게 하다",
+    "T:형태 | 시점 | 예",
+    "T:단순동명사  -ing | 문장 동사와 같은 때 (또는 미래) | I am sorry for being late. = I am sorry that I am late.",
+    "T:완료동명사  having p.p. | 문장 동사보다 먼저 | We are sure of his having lied. = We are sure that he lied.",
+    "T:수동  being p.p. | ~되는 것 | Nobody likes being ignored.",
+    "T:완료 수동  having been p.p. | (먼저) ~되었던 것 | He was angry at having been deceived.",
+    "•  Twenty-three percent of people admit to having shared a fake news story. [수능]",
+    "need / want / require / deserve + -ing = 수동의 뜻   This room needs cleaning. = This room needs to be cleaned."
+   ]
+  },
+  {
+   "no": 12,
+   "title": "동명사 관용표현 · 전치사 to + -ing",
+   "tags": [
+    "중등",
+    "고등"
+   ],
+   "c": [
+    "T:표현 | 뜻",
+    "T:look forward to -ing | ~을 고대하다",
+    "T:be used to -ing (= be accustomed to) | ~에 익숙하다",
+    "T:object to -ing | ~에 반대하다",
+    "T:when it comes to -ing | ~에 관해서라면",
+    "T:contribute to -ing | ~에 기여하다",
+    "T:be devoted(committed) to -ing | ~에 헌신하다",
+    "T:on -ing | ~하자마자",
+    "T:feel like -ing | ~하고 싶다",
+    "T:prevent(keep, stop) A from -ing | A가 ~하는 것을 막다",
+    "T:spend + 시간/돈 + -ing | ~하는 데 시간/돈을 쓰다",
+    "T:be worth -ing | ~할 가치가 있다",
+    "T:be busy -ing | ~하느라 바쁘다",
+    "T:cannot help -ing | ~하지 않을 수 없다",
+    "T:It is no use -ing | ~해 봐야 소용없다",
+    "T:There is no -ing | ~하는 것은 불가능하다",
+    "T:have trouble(difficulty) -ing | ~하는 데 어려움을 겪다",
+    "EJ 설명",
+    "▶ 전치사 to\tto 뒤에 명사를 넣어 말이 되면 전치사 → -ing!  look forward to the trip (O) → look forward to seeing you",
+    "▶ 비교\tused to V (~하곤 했다) / be used to V (~하는 데 사용되다) / be used to -ing (~에 익숙하다)"
+   ]
+  },
+  {
+   "no": 13,
+   "title": "고등 내신 실전 30 – B2 ~ C2",
+   "tags": [
+    "고등"
+   ],
+   "c": [
+    "고등학교 내신에서 자주 나오는 유형으로 구성했어요. 정답을 고른 뒤 틀린 문장은 반드시 직접 고쳐 보세요."
+   ]
+  },
+  {
+   "no": 14,
+   "title": "수능형 어법 – 지문 속 준동사",
+   "tags": [
+    "고등"
+   ],
+   "c": [
+    "판단 순서  ① 정동사 자리인가, 준동사 자리인가?  ② 명사 자리(동명사/to-V) / 수식 자리 / 목적 자리?  ③ 의미상 주어·시제·태"
+   ]
+  },
+  {
+   "no": 15,
+   "title": "★★★ 한눈에 정리",
+   "tags": [
+    "중등",
+    "고등"
+   ],
+   "c": [
+    "T: | to부정사 (단순) | to부정사 (완료) | 동명사 (단순) | 동명사 (완료)",
+    "T:형태 | to-V | to have p.p. | -ing | having p.p.",
+    "T:수동 | to be p.p. | to have been p.p. | being p.p. | having been p.p.",
+    "T:의미상 주어 | for / of + 목적격 |  | 소유격 / 목적격 | ",
+    "T:부정 | not to-V |  | not -ing | ",
+    "T:헷갈리는 것 | 정리",
+    "T:remember / forget / regret | -ing = 과거 / to-V = 미래",
+    "T:try | -ing = 시험 삼아 해 보다 / to-V = 노력하다",
+    "T:stop | -ing = 멈추다 / to-V = ~하기 위해 멈추다",
+    "T:too ~ to | = so ~ that S can't (목적어 다시 살리기!)",
+    "T:enough to | 형용사 + enough",
+    "T:전치사 to + -ing | look forward to, be used to, object to, when it comes to, contribute to"
+   ]
+  }
+ ]
+}
