@@ -42,16 +42,17 @@ function grStem(q){
 /* 세션 */
 function grPool(mode,key){
   const s=grMe(),out=[];
-  if(mode==='lv'||mode==='wrong'){const r=grLes(key);if(!r)return out;const g=GR(s,r.l.id);r.l.qs.forEach(q=>{if(mode==='lv'||g.x[q.id])out.push({q,lid:r.l.id})});return out}
+  const keep=(q,g)=>mode==='wrong'||mode==='wrongp'?!!g.x[q.id]:mode==='pr'?!!q.p:mode==='all'||mode==='mixall'?true:!q.p;
+  if(mode==='lv'||mode==='wrong'||mode==='pr'||mode==='all'){const r=grLes(key);if(!r)return out;const g=GR(s,r.l.id);r.l.qs.forEach(q=>{if(keep(q,g))out.push({q,lid:r.l.id})});if(!out.length&&mode==='lv')return grPool('all',key);return out}
   const p=GRP.find(x=>x.id===key);if(!p)return out;
-  p.lessons.forEach(l=>{const g=GR(s,l.id);l.qs.forEach(q=>{if(mode==='mix'||g.x[q.id])out.push({q,lid:l.id})})});
+  p.lessons.forEach(l=>{const g=GR(s,l.id);l.qs.forEach(q=>{if(keep(q,g))out.push({q,lid:l.id})})});
   return out;
 }
 function grStart(mode,key,only){
-  const s=grMe();let pool=grPool(only?(grLes(key)?'lv':'mix'):mode,key);if(only)pool=pool.filter(c=>only.indexOf(c.q.id)>=0);if(!pool.length)return;
+  const s=grMe();let pool=grPool(only?(grLes(key)?'all':'mixall'):mode,key);if(only)pool=pool.filter(c=>only.indexOf(c.q.id)>=0);if(!pool.length)return;
   const r=grLes(key),p=r?r.p:GRP.find(x=>x.id===key);
-  const lv=mode==='lv'?GR(s,key).lv:mode==='mix'?2:1;
-  const title=r?r.l.no+'. '+r.l.title+(mode==='wrong'?' · 틀린 문제':''):p.title+(mode==='mix'?' · 섞어서 복습':' · 틀린 문제');
+  const lv=mode==='lv'||mode==='pr'?GR(s,key).lv:mode==='mix'?2:1;
+  const title=r?r.l.no+'. '+r.l.title+(mode==='wrong'?' · 틀린 문제':mode==='pr'?' · 프린트 문제':''):p.title+(mode==='mix'?' · 섞어서 복습':' · 틀린 문제');
   S.gs={mode,key,title,lv,lv0:lv,streak:0,pool,used:[],again:[],re:0,i:0,tot:Math.min(GR_N,pool.length),score:0,n:0,cur:null,res:null,sel:[],val:[],msg:'',wrong:[],saved:false};
   grNext();
 }
@@ -83,7 +84,7 @@ function grAnswer(a){
 }
 function grFinish(){
   const g=S.gs,s=grMe();if(!g||g.saved)return;g.saved=true;
-  const k=g.mode==='lv'||g.mode==='wrong'?g.key:g.key+'_'+g.mode,x=GR(s,k);
+  const k=grLes(g.key)?g.key:g.key+'_'+g.mode,x=GR(s,k);
   const total=g.n+g.re;x.h.push({d:today(),s:g.score,t:total,lv:g.lv,m:g.mode});if(x.h.length>30)x.h=x.h.slice(-30);
   save();if(total&&g.score===total)celebrate('Perfect!','문법 문제를 전부 맞혔어요');
 }
@@ -107,30 +108,42 @@ function grView(){
         +(N?'<div class="bar"><i style="width:'+pct+'%"></i></div><div class="meta">맞힌 문제 '+ok+'/'+N+(wn?' · 다시 볼 문제 '+wn+'개':'')+(last?' · 최근 '+last.s+'/'+last.t+' ('+md(last.d)+')':'')+'</div>':'')+'</button>'}).join('')+'</div>';
   }).join('');
 }
-function grConHtml(c){
-  const out=[];let tb=null;
-  const flush=()=>{if(tb){out.push('<div class="gtbl"><table>'+tb.map((r,i)=>'<tr>'+r.map(x=>i===0?'<th>'+esc(x)+'</th>':'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table></div>');tb=null}};
+function grBlanks(c){const out=[];(c||[]).forEach(ln=>{(ln.match(/\{\{(.+?)\}\}/g)||[]).forEach(x=>out.push(x.slice(2,-2).split('|')))});return out}
+const grBN=x=>grNorm(x).replace(/\s/g,'');
+function grConHtml(c,pq){
+  const out=[];let tb=null,k=0;const P=S.gpq;
+  const esc0=esc,esc1=t=>esc0(t).replace(/\{\{(.+?)\}\}/g,(x,a)=>{const alts=a.split('|'),i=k++;
+    if(!pq)return '<b class="gkw">'+alts[0]+'</b>';
+    const r=P&&P.res?P.res[i]:null,v=P&&P.val[i]!=null?P.val[i]:'',w=Math.max(3,Array.from(alts[0]).reduce((n,ch)=>n+(/[가-힣]/.test(ch)?2:1),0)+1);
+    return '<input id="gbl'+i+'" class="gbl'+(r===true?' ok':r===false?' bad':'')+'" style="width:calc('+w+'ch + 14px)" value="'+esc0(v)+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸 '+(i+1)+'"'+(P&&P.res?' disabled':'')+'>'+(r===false?'<span class="gblans">'+alts[0]+'</span>':'')});
+  const flush=()=>{if(tb){out.push('<div class="gtbl"><table>'+tb.map((r,i)=>'<tr>'+r.map(x=>i===0?'<th>'+esc1(x)+'</th>':'<td>'+esc1(x)+'</td>').join('')+'</tr>').join('')+'</table></div>');tb=null}};
   c.forEach(ln=>{
     if(ln.startsWith('T:')){(tb=tb||[]).push(ln.slice(2).split(' | '));return}
     flush();
     if(ln==='EJ 설명')out.push('<div class="gej">💡 EJ 설명</div>');
     else if(ln==='시험은 이렇게 나온다')out.push('<div class="gej">📝 시험은 이렇게 나온다</div>');
-    else if(ln.startsWith('▶')){const t=ln.slice(1).split('\t');out.push('<p class="gtip"><b>'+esc(t[0].trim())+'</b> '+esc(t.slice(1).join(' ').trim())+'</p>')}
-    else if(ln.startsWith('ex)'))out.push('<p class="gex">'+esc(ln.slice(3).trim())+'</p>');
-    else if(ln.startsWith('•'))out.push('<p class="gli">• '+esc(ln.slice(1).trim())+'</p>');
-    else if(ln.startsWith('='))out.push('<p class="gli geq">= '+esc(ln.slice(1).trim())+'</p>');
-    else if(/빈출\s*$/.test(ln)||/^\[추가\]|^잠깐!/.test(ln)){const b=(/중등 빈출/.test(ln)?'<span class="gtag">중등 빈출</span>':'')+(/고등 빈출/.test(ln)?'<span class="gtag hi">고등 빈출</span>':'');out.push('<h3 class="gh">'+esc(ln.replace(/\s+(중등 빈출|고등 빈출)/g,'').trim())+' '+b+'</h3>')}
-    else out.push('<p>'+esc(ln)+'</p>');
+    else if(ln.startsWith('▶')){const t=ln.slice(1).split('\t');out.push('<p class="gtip"><b>'+esc1(t[0].trim())+'</b> '+esc1(t.slice(1).join(' ').trim())+'</p>')}
+    else if(ln.startsWith('ex)'))out.push('<p class="gex">'+esc1(ln.slice(3).trim())+'</p>');
+    else if(ln.startsWith('•'))out.push('<p class="gli">• '+esc1(ln.slice(1).trim())+'</p>');
+    else if(ln.startsWith('='))out.push('<p class="gli geq">= '+esc1(ln.slice(1).trim())+'</p>');
+    else if(/빈출\s*$/.test(ln)||/^\[추가\]|^잠깐!/.test(ln)){const b=(/중등 빈출/.test(ln)?'<span class="gtag">중등 빈출</span>':'')+(/고등 빈출/.test(ln)?'<span class="gtag hi">고등 빈출</span>':'');out.push('<h3 class="gh">'+esc1(ln.replace(/\s+(중등 빈출|고등 빈출)/g,'').trim())+' '+b+'</h3>')}
+    else out.push('<p>'+esc1(ln)+'</p>');
   });flush();return out.join('');
 }
 function grLessonView(s){
   const r=grLes(S.gl);if(!r){S.gl=null;return grView()}
-  const l=r.l,x=GR(s,l.id),wn=grWrongIds(s,l).length,N=l.qs.length;
-  const btns='<div class="acts">'+(N?'<button class="btn main" data-act="grgo" data-v="lv">✏️ 문제 풀기 ('+Math.min(GR_N,N)+'문제 · 지금 레벨 '+GR_LV[x.lv]+')</button>':'')+(wn?'<button class="btn" data-act="grgo" data-v="wrong">❌ 틀린 문제만 ('+wn+')</button>':'')+(l.photo?'<button class="btn main" data-act="grphoto">📷 암기 노트 사진 올리기</button>':'')+'</div>';
+  const l=r.l,x=GR(s,l.id),wn=grWrongIds(s,l).length,N=l.qs.filter(q=>!q.p).length||l.qs.length,NP=l.qs.filter(q=>q.p).length,T=S.user.role==='teacher';
+  const nb=grBlanks(l.c).length,cm=nb?(S.gcm||'pq'):'read';
+  if(!S.gpq||S.gpq.lid!==l.id)S.gpq={lid:l.id,val:{},res:null};
+  const P=S.gpq,ok=P.res?P.res.filter(Boolean).length:0;
+  const btns='<div class="acts">'+(l.qs.length?'<button class="btn main" data-act="grgo" data-v="lv">✏️ 문제 풀기 ('+Math.min(GR_N,N)+'문제 · 지금 레벨 '+GR_LV[x.lv]+')</button>':'')+(wn?'<button class="btn" data-act="grgo" data-v="wrong">❌ 틀린 문제만 ('+wn+')</button>':'')+(NP&&N!==l.qs.length?'<button class="btn" data-act="grgo" data-v="pr">📄 프린트 문제 다시 풀기 ('+NP+')</button>':'')+(l.photo?'<button class="btn main" data-act="grprint" data-v="'+r.p.id+'|0">🖨 암기 노트 (첫 글자 힌트) 인쇄</button>'+(T?'<button class="btn" data-act="grprint" data-v="'+r.p.id+'|1">🖨 예시 답안 인쇄 (원장용)</button>':'')+'<button class="btn main" data-act="grphoto">📷 암기 노트 사진 올리기</button>':'')+'</div>';
+  const pqTop=nb?'<div class="tabs" role="tablist">'+[['pq','📝 빈칸 퀴즈 ('+nb+'개)'],['read','📖 빈칸 없이 읽기']].map(t=>'<button role="tab" data-act="grcm" data-v="'+t[0]+'" aria-selected="'+(cm===t[0])+'">'+t[1]+'</button>').join('')+'</div>'
+   +(cm==='pq'?'<p class="meta">중요한 부분이 빈칸으로 뚫려 있어요. 알맞은 말을 쓰고 <b>채점하기</b>를 누르세요. 모르겠으면 「빈칸 없이 읽기」를 먼저 봐도 돼요.'+(x.pq?' · 최고 기록 '+x.pq.b+'/'+x.pq.t:'')+'</p>':''):'';
+  const pqBot=cm==='pq'?(P.res?'<p class="fb '+(ok===nb?'ok':'bad')+'" role="status">빈칸 '+ok+' / '+nb+' 정답!'+(ok===nb?' 완벽해요 🎉':' 빨간 칸 옆에 정답이 있어요. 다시 해 볼까요?')+'</p><div class="acts"><button class="btn" data-act="grpqre">다시 하기</button>'+(l.qs.length?'<button class="btn main" data-act="grgo" data-v="lv">✏️ 이제 문제 풀기</button>':'')+'</div>':'<div class="acts"><button class="btn main" data-act="grpqok">채점하기</button></div>'):'';
   return '<button class="btn link" data-act="grback" style="align-self:flex-start">← 문법 목록</button><h2>'+l.no+'. '+esc(l.full)+'</h2>'
    +'<p class="meta">'+esc(r.p.title)+(l.tags.length?' · '+l.tags.join('·')+' 빈출':'')+'</p>'+btns
-   +(l.photo?'<p class="meta">📷 아래 내용을 보지 않고 종이에 스스로 정리해 본 뒤, 사진을 찍어 올려 주세요. 선생님이 확인해 줘요.</p>':'')
-   +(l.c.length?'<div class="gcon">'+grConHtml(l.c)+'</div>'+(N||l.photo?btns:''):'');
+   +(l.photo?'<p class="meta">🖨 암기 노트를 인쇄해서, 첫 글자 힌트를 보고 빈칸을 채워 보세요. 다 쓰면 📷 사진을 찍어 올려 주세요. 선생님이 확인해 줘요.</p>':'')
+   +pqTop+(l.c.length?'<div class="gcon">'+grConHtml(l.c,cm==='pq')+'</div>'+pqBot+(cm==='pq'?'':btns):'');
 }
 function grQuizView(s){
   const g=S.gs;
@@ -179,19 +192,19 @@ function grTeacher(){
 function grStuView(s){
   return '<button class="btn link" data-act="grstu" data-v="" style="align-self:flex-start">← 전체 학생</button><h2>'+esc(s.name)+' · 문법</h2>'
    +GRP.map(p=>'<h3>✏️ '+esc(p.title)+'</h3>'+p.lessons.filter(l=>l.qs.length).map(l=>{
-     const x=(s.gr||{})[l.id];if(!x||!(x.h||[]).length)return '<p class="meta">'+l.no+'. '+esc(l.title)+' — 아직 안 풀었어요</p>';
+     const x=(s.gr||{})[l.id];if(!x||(!(x.h||[]).length&&!x.pq))return '<p class="meta">'+l.no+'. '+esc(l.title)+' — 아직 안 풀었어요</p>';
      const wr=l.qs.filter(q=>x.x&&x.x[q.id]);
      return '<div class="card" style="cursor:default;min-height:0;align-items:stretch;gap:6px"><div class="row"><b>'+l.no+'. '+esc(l.title)+'</b><span class="pill p-lr">레벨 '+GR_LV[x.lv||1]+'</span></div>'
-      +'<div class="meta">푼 횟수 '+x.h.length+'회 · 최근: '+x.h.slice(-5).reverse().map(h=>md(h.d)+' '+h.s+'/'+h.t).join(', ')+'</div>'
+      +(x.pq?'<div class="meta">📝 개념 빈칸 퀴즈 최고 '+x.pq.b+'/'+x.pq.t+' ('+md(x.pq.d)+')</div>':'')+'<div class="meta">푼 횟수 '+x.h.length+'회'+(x.h.length?' · 최근: ':'')+x.h.slice(-5).reverse().map(h=>md(h.d)+' '+h.s+'/'+h.t).join(', ')+'</div>'
       +(wr.length?'<details><summary>다시 볼 문제 '+wr.length+'개</summary>'+wr.map(q=>'<div class="gkey"><div>'+grStem(q)+'</div>'+(x.wa&&x.wa[q.id]?'<div class="gwa">학생 답: '+esc(x.wa[q.id])+'</div>':'')+'<div class="gans">정답: <b>'+esc(grAnsText(q))+'</b> · 틀린 횟수 '+((x.w||{})[q.id]||1)+'</div></div>').join('')+'</details>':'<div class="meta">다시 볼 문제 없음 👍</div>')+'</div>'}).join('')).join('');
 }
 function grKeyView(){
   if(S.gk){const r=grLes(S.gk);if(r){const l=r.l;return '<button class="btn link" data-act="grkey" data-v="" style="align-self:flex-start">← 단원 목록</button><h2>🔑 '+l.no+'. '+esc(l.full)+'</h2><p class="meta">제가 만든 정답·해설이에요. 고칠 곳이 있으면 알려 주세요.</p>'
-    +l.qs.map((q,i)=>'<div class="gkey"><div class="meta">'+(i+1)+'번 · '+GR_LV[q.lv]+' · '+({ch:'고르기',mc:'객관식',fx:'틀린 곳 고치기',tx:'쓰기',mx:'여러 곳 고치기'})[q.t]+'</div>'+grStem(q)+(q.o?'<ol class="gol">'+q.o.map((o,k)=>'<li'+(q.a.indexOf(k)>=0?' class="ok"':'')+'>'+grFmt(o)+'</li>').join('')+'</ol>':'')+'<div class="gans">정답: <b>'+esc(grAnsText(q))+'</b>'+(q.t==='tx'&&q.a.length>1?'<br><span class="meta">이렇게 써도 정답: '+esc(q.a.slice(1).join(' / '))+'</span>':'')+'</div><div class="meta">해설: '+esc(q.e)+'</div></div>').join('');}S.gk=null}
-  return '<h2>🔑 정답표</h2><p class="meta">단원을 누르면 문제·정답·해설을 볼 수 있어요.</p>'+GRP.map(p=>'<h3>✏️ '+esc(p.title)+'</h3><div class="units">'+p.lessons.filter(l=>l.qs.length).map(l=>'<button class="unit" data-act="grkey" data-v="'+l.id+'"><div class="row"><b>'+l.no+'. '+esc(l.title)+'</b></div><div class="meta">문제 '+l.qs.length+'개 (기본 '+l.qs.filter(q=>q.lv===1).length+' · 중간 '+l.qs.filter(q=>q.lv===2).length+' · 심화 '+l.qs.filter(q=>q.lv===3).length+')</div></button>').join('')+'</div>').join('');
+    +l.qs.map((q,i)=>'<div class="gkey"><div class="meta">'+(i+1)+'번 · '+(q.p?'📄 프린트 문제':'🆕 새 문제')+' · '+GR_LV[q.lv]+' · '+({ch:'고르기',mc:'객관식',fx:'틀린 곳 고치기',tx:'쓰기',mx:'여러 곳 고치기'})[q.t]+'</div>'+grStem(q)+(q.o?'<ol class="gol">'+q.o.map((o,k)=>'<li'+(q.a.indexOf(k)>=0?' class="ok"':'')+'>'+grFmt(o)+'</li>').join('')+'</ol>':'')+'<div class="gans">정답: <b>'+esc(grAnsText(q))+'</b>'+(q.t==='tx'&&q.a.length>1?'<br><span class="meta">이렇게 써도 정답: '+esc(q.a.slice(1).join(' / '))+'</span>':'')+'</div><div class="meta">해설: '+esc(q.e)+'</div></div>').join('');}S.gk=null}
+  return '<h2>🔑 정답표</h2><p class="meta">단원을 누르면 문제·정답·해설을 볼 수 있어요. 학생은 「문제 풀기」에서 🆕 새 문제를, 「프린트 문제 다시 풀기」에서 📄 프린트 문제를 풀어요.</p>'+GRP.map(p=>'<h3>✏️ '+esc(p.title)+'</h3>'+(p.note&&p.note.length?'<div class="acts"><button class="btn" data-act="grprint" data-v="'+p.id+'|0">🖨 암기 노트 (힌트) 인쇄</button><button class="btn" data-act="grprint" data-v="'+p.id+'|1">🖨 예시 답안 인쇄</button></div>':'')+'<div class="units">'+p.lessons.filter(l=>l.qs.length).map(l=>'<button class="unit" data-act="grkey" data-v="'+l.id+'"><div class="row"><b>'+l.no+'. '+esc(l.title)+'</b></div><div class="meta">문제 '+l.qs.length+'개 (기본 '+l.qs.filter(q=>q.lv===1).length+' · 중간 '+l.qs.filter(q=>q.lv===2).length+' · 심화 '+l.qs.filter(q=>q.lv===3).length+')</div></button>').join('')+'</div>').join('');
 }
 function grAct(a,v){
-  if(a==='grles'){S.gl=v;S.gs=null}
+  if(a==='grles'){S.gl=v;S.gs=null;S.gcm=null}
   else if(a==='grback'){S.gl=null}
   else if(a==='grgo'){const g=S.gs;
     if(v==='again'&&g)grStart(g.mode,g.key);
@@ -205,6 +218,12 @@ function grAct(a,v){
     if(q.t==='mc'){if(g.sel.length)grAnswer(g.sel.slice())}
     else{const vals=Array.from(document.querySelectorAll('.grin')).map(e=>e.value);vals.forEach((x,i)=>g.val[i]=x);if(!vals.some(x=>x.trim()))return true;grAnswer(q.t==='mx'?vals:vals[0])}}
   else if(a==='grnext'){grNext()}
+  else if(a==='grcm'){S.gcm=v}
+  else if(a==='grpqre'){if(S.gpq){S.gpq.val={};S.gpq.res=null}}
+  else if(a==='grpqok'){const r=grLes(S.gl),P=S.gpq;if(!r||!P)return true;const B=grBlanks(r.l.c);Array.from(document.querySelectorAll('.gbl')).forEach(e=>{P.val[+e.id.slice(3)]=e.value});
+    P.res=B.map((alts,i)=>alts.some(x=>grBN(x)===grBN(P.val[i]||'')));const ok=P.res.filter(Boolean).length,s=grMe(),x=GR(s,r.l.id);
+    if(!x.pq||ok>=x.pq.b)x.pq={b:ok,t:B.length,d:today()};save();sfx(ok===B.length?'ok':'bad');if(ok===B.length)celebrate('Perfect!','빈칸을 모두 맞혔어요')}
+  else if(a==='grprint'){const pr=String(v).split('|');grPrint(pr[0],pr[1]==='1');return false}
   else if(a==='grt'){S.gt=v;S.gs=null;S.gl=null;S.gk=null;S.gstu=null}
   else if(a==='grkey'){S.gk=v||null}
   else if(a==='grstu'){S.gstu=v||null}
@@ -212,12 +231,39 @@ function grAct(a,v){
   else return false;
   return true;
 }
-document.addEventListener('input',e=>{const id=e.target.id||'';if(id.indexOf('grin')===0&&S.gs)S.gs.val[+id.slice(4)]=e.target.value});
-document.addEventListener('keydown',e=>{const id=(e.target&&e.target.id)||'';if(id.indexOf('grin')===0&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();const ins=Array.from(document.querySelectorAll('.grin')),i=ins.indexOf(e.target);if(i>=0&&i<ins.length-1)ins[i+1].focus();else act('grok',{})}});
+document.addEventListener('input',e=>{const id=e.target.id||'';if(id.indexOf('grin')===0&&S.gs)S.gs.val[+id.slice(4)]=e.target.value;if(id.indexOf('gbl')===0&&S.gpq){S.gpq.val[+id.slice(3)]=e.target.value}});
+document.addEventListener('keydown',e=>{const id=(e.target&&e.target.id)||'';if(id.indexOf('gbl')===0&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();const ins=Array.from(document.querySelectorAll('.gbl')),i=ins.indexOf(e.target);if(i>=0&&i<ins.length-1)ins[i+1].focus();else act('grpqok',{});return}if(id.indexOf('grin')===0&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();const ins=Array.from(document.querySelectorAll('.grin')),i=ins.indexOf(e.target);if(i>=0&&i<ins.length-1)ins[i+1].focus();else act('grok',{})}});
 function grReport(s,month){
   const hs=[];GRP.forEach(p=>{p.lessons.forEach(l=>{const x=(s.gr||{})[l.id];(x&&x.h||[]).forEach(h=>{if(String(h.d).slice(0,7)===month)hs.push(Object.assign({l},h))})});['mix','wrongp'].forEach(m=>{const x=(s.gr||{})[p.id+'_'+m];(x&&x.h||[]).forEach(h=>{if(String(h.d).slice(0,7)===month)hs.push(h)})})});
   const les=[];GRP.forEach(p=>p.lessons.forEach(l=>{if(hs.some(h=>h.l===l)){const x=s.gr[l.id];les.push(l.no+'. '+l.title+'('+GR_LV[x.lv||1]+')')}}));
   const tt=hs.reduce((a,h)=>a+h.t,0),sc=hs.reduce((a,h)=>a+h.s,0);
   let wn=0;GRP.forEach(p=>p.lessons.forEach(l=>{const x=(s.gr||{})[l.id];if(x&&x.x)wn+=Object.keys(x.x).length}));
   return{n:hs.length,q:tt,avg:tt?Math.round(sc/tt*100):null,les,wn};
+}
+
+function grHint(a){let shown=false;return Array.from(a).map(ch=>{if(/[A-Za-z가-힣]/.test(ch)){if(!shown){shown=true;return ch}return /[가-힣]/.test(ch)?'○':'_'}if(ch===' '){shown=false;return ' '}return ch}).join('')}
+function grPrint(pid,ans){
+  const p=GRP.find(x=>x.id===pid);if(!p)return;
+  const E=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const item=t=>E(t).replace(/\{\{(.+?)\}\}/g,(x,a)=>ans?'<span class="ab">'+a+'</span>':'<span class="hb">'+grHint(a)+'</span>');
+  let html='',open=false;
+  p.note.forEach(ln=>{if(ln.startsWith('#')){if(open)html+='</div>';html+='<div class="sec"><h2>'+E(ln.slice(1).trim())+'</h2>';open=true}else html+='<p>'+item(ln.replace(/^-\s*/,'• '))+'</p>'});
+  if(open)html+='</div>';
+  const lines=n=>'<div class="lines">'+'<div></div>'.repeat(n)+'</div>';
+  const doc='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>스스로 암기 노트 · '+E(p.title)+'</title><style>'
+   +'@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#222;font-size:12.5px;line-height:2;margin:0 auto;max-width:190mm;padding:8px}'
+   +'.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #222;padding-bottom:4px}h1{font-size:20px;margin:0;line-height:1.3}.brand{font-size:11px;color:#9A6A00;letter-spacing:.08em}'
+   +'.who{display:flex;gap:28px;margin:6px 0 4px}.who span{display:inline-block;min-width:90px;border-bottom:1px solid #444}.tip{font-size:11.5px;color:#555;background:#FFF8E6;border:1px solid #EBDDB8;border-radius:8px;padding:4px 10px;line-height:1.6;margin:6px 0}'
+   +'h2{font-size:13.5px;margin:10px 0 0;padding:1px 8px;background:#FCE8A4;border-radius:6px;line-height:1.8}p{margin:0 0 0 6px}.sec{break-inside:avoid}'
+   +'.hb{display:inline-block;min-width:5.5em;border-bottom:1px solid #333;color:#8a8a8a;font-family:ui-monospace,Menlo,monospace;letter-spacing:2px;padding:0 6px 0 2px;line-height:1.5}.ab{color:#B4452C;font-weight:700;border-bottom:1px solid #B4452C;padding:0 3px}'
+   +'.lines div{border-bottom:1px solid #bbb;height:30px}.last{break-inside:avoid}.ans{color:#B4452C;font-weight:700}.pbtn{position:fixed;right:12px;top:12px;font-size:15px;padding:8px 14px}@media print{.pbtn{display:none}}'
+   +'</style></head><body><button class="pbtn" onclick="window.print()">🖨 인쇄</button><div class="top"><div><div class="brand">EJ ENGLISH · 스스로 암기 노트'+(ans?' · <span class="ans">예시 답안</span>':'')+'</div><h1>'+E(p.title)+'</h1></div><div style="font-size:11px;color:#777">'+E(p.sub)+'</div></div>'
+   +'<div class="who">이름 <span></span> 학년 <span></span> 날짜 <span></span></div>'
+   +'<div class="tip">'+(ans?'빨간 글씨가 예시 답안이에요.':'밑줄의 <b>첫 글자</b>가 힌트예요. ( _ = 영어 한 글자, ○ = 한글 한 글자 ) 앱의 개념 정리를 보지 않고 먼저 써 본 뒤, 모르는 것만 확인해서 채워요.')+'</div>'
+   +html
+   +'<div class="last"><h2>✍️ 오늘 가장 헷갈렸던 점 한 가지</h2>'+lines(2)+'<h2>✍️ 내가 만든 예문 2개 (to부정사 1개, 동명사 1개)</h2>'+lines(2)+'</div>'
+   +'<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>';
+  const w=window.open('','_blank');
+  if(!w){S.cmsg='팝업이 막혀서 인쇄 창을 열지 못했어요. 브라우저에서 팝업을 허용해 주세요.';render();return}
+  w.document.open();w.document.write(doc);w.document.close();
 }

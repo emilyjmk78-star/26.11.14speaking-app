@@ -1,0 +1,50 @@
+# 1. 준동사란?
+- 문장의 진짜 동사 = {{정동사}} / 동사를 명사·형용사·부사로 바꿔 쓰는 것 = {{준동사}}
+- 준동사 3총사: {{to부정사}}, {{동명사}}, {{분사}}
+- 접속사·관계사가 없으면 한 문장에 정동사는 {{하나}}!
+# 2. to부정사 명사적 용법 · 가주어 it
+- 명사처럼 {{주어}}, {{목적어}}, {{보어}} 자리에 온다 (주어일 때 동사는 {{단수}})
+- 부정: {{not}} + to-V
+- 의문사 + to-V = 의문사 + 주어 + {{should}} + 동사원형 ({{why}} + to-V는 없다!)
+- 가주어: {{It}} is 형용사 + to-V / 가목적어: find · make · think + {{it}} + 보어 + to-V
+- 시간이 걸리다: It {{takes}} + 사람 + 시간 + to-V
+# 3. to부정사의 의미상 주어
+- 일반 형용사(easy, important, hard …) → {{for}} + 목적격
+- 성격 형용사(kind, wise, rude …) → {{of}} + 목적격
+- 구별법: '(사람)은 ~하다'가 말이 되면 → {{of}}
+# 4. 형용사적 용법 · be to
+- 명사를 {{뒤}}에서 꾸민다: a house to live {{in}} / a chair to sit {{on}}
+- -thing + {{형용사}} + to-V: something cold to drink
+- be to 용법 5가지: {{예정}} · {{의무}} · {{가능}} · {{의도}} · {{운명}}
+# 5. 부사적 용법
+- 목적: to-V = in {{order}} to-V = so {{as}} to-V = so that S {{can}} V
+- 감정 형용사 + to-V → 감정의 {{원인}} / must be ~ to-V → 판단의 {{근거}}
+- grow up to-V, only to-V, never to-V → {{결과}}
+# 6. too ~ to / enough to / so ~ that
+- too ~ to-V = so ~ that S {{can't}} V
+- 형용사 + {{enough}} + to-V = so ~ that S can V
+- 주어와 같은 목적어는 to-V 뒤에 쓰지 {{않는다}}. that절로 바꾸면 다시 {{쓴다}}.
+- such + a + 형용사 + {{명사}} + that
+# 7. to부정사 목적어 동사 · 원형부정사
+- to-V는 앞으로 할 일({{미래}})과 어울린다: want, hope, {{decide}}, {{promise}}, plan …
+- had better + {{동사원형}} / would rather A {{than}} B / do nothing {{but}} + 동사원형
+- 대부정사: A: Will you come? B: I'd love {{to}}.
+# 8. 완료부정사 · seem 전환 · 수동
+- 문장 동사보다 먼저 일어난 일 → to {{have}} p.p.
+- 수동 → to {{be}} p.p. / 완료 수동 → to {{have been}} p.p.
+- It seems that he was sick. = He seems to {{have been}} sick.
+# 9. 동명사의 역할
+- 동명사 주어 → 동사는 {{단수}}
+- 명사 앞 -ing가 '용도'이면 {{동명사}}, '~하고 있는'이면 {{현재분사}}
+# 10. 동명사 vs to부정사
+- 동명사만: enjoy, {{mind}}, finish, {{avoid}}, give up …
+- remember · forget · regret + -ing = {{과거}} / + to-V = {{미래}}
+- stop -ing = ~하는 것을 {{멈추다}} / stop to-V = ~하기 {{위해}} 멈추다
+- try -ing = {{시험}} 삼아 해 보다 / try to-V = {{노력하다}}
+# 11. 동명사의 의미상 주어 · 완료 · 수동
+- 의미상 주어: {{소유격}} 또는 목적격 (문장 맨 앞이면 {{소유격}}만)
+- 먼저 일어난 일 → {{having}} p.p. / 수동 → {{being}} p.p.
+- need + -ing = {{수동}}의 뜻 (= need to be p.p.)
+# 12. 동명사 관용표현
+- look forward {{to}} -ing / be used to {{-ing}} / be {{worth}} -ing
+- cannot {{help}} -ing / prevent A {{from}} -ing / have {{trouble}} -ing

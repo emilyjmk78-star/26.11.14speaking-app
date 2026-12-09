@@ -29,12 +29,14 @@ def concept(docx, out):
     print(out, len(lessons), 'lessons')
 
 def parse_q(path):
-    Q, no = {}, None
+    Q, no, pr = {}, None, False
     for raw in open(path, encoding='utf8'):
         ln = raw.rstrip('\n')
         if not ln.strip() or ln.startswith('#'): continue
+        if ln.startswith('@'):
+            pr = ln.strip() == '@print'; continue
         if ln.startswith('=='):
-            no = int(ln[2:]); Q[no] = []; continue
+            no = int(ln[2:]); Q.setdefault(no, []); continue
         f = [x.strip() for x in ln.split(' | ')]
         t, lv = f[0], int(f[1])
         q = {'t': t, 'lv': lv}
@@ -56,6 +58,7 @@ def parse_q(path):
             raise ValueError(ln)
         assert len(f) == {'ch': 5, 'mc': 6, 'fx': 7, 'tx': 5, 'mx': 5}[t], (len(f), ln)
         q['q'] = q.pop('q_')
+        if pr: q['p'] = 1
         Q[no].append(q)
     return Q
 
@@ -66,13 +69,22 @@ def build():
         C = json.load(open(cj, encoding='utf8'))
         Q = parse_q(os.path.join(ROOT, 'grammar', pid + '_questions.txt'))
         meta = json.load(open(os.path.join(ROOT, 'grammar', pid + '_meta.json'), encoding='utf8'))
+        BL = json.load(open(os.path.join(ROOT, 'grammar', pid + '_blanks.json'), encoding='utf8')) if os.path.exists(os.path.join(ROOT, 'grammar', pid + '_blanks.json')) else {}
         les = []
         for l in C['lessons']:
+            c = list(l['c'])
+            for li, pat in BL.get(str(l['no']), []):
+                plain = re.sub(r'\[\[(.+?)\]\]', lambda m: m.group(1).split('|')[0], pat)
+                assert plain in c[li], (l['no'], li, pat, c[li])
+                c[li] = c[li].replace(plain, re.sub(r'\[\[(.+?)\]\]', r'{{\1}}', pat), 1)
+            l = dict(l, c=c)
             qs = Q.get(l['no'], [])
             for i, q in enumerate(qs): q['id'] = '%s-%d-%d' % (pid, l['no'], i + 1)
             les.append({'id': '%s_%02d' % (pid, l['no']), 'no': l['no'], 'title': meta.get('short', {}).get(str(l['no']), l['title']),
                         'full': l['title'], 'tags': l['tags'], 'c': l['c'], 'qs': qs, 'photo': str(l['no']) in meta.get('photo', [])})
-        parts.append({'id': pid, 'title': meta['title'], 'sub': meta.get('sub', ''), 'lessons': les})
+        nf = os.path.join(ROOT, 'grammar', pid + '_note.txt')
+        note = [x.rstrip('\n') for x in open(nf, encoding='utf8') if x.strip()] if os.path.exists(nf) else []
+        parts.append({'id': pid, 'title': meta['title'], 'sub': meta.get('sub', ''), 'lessons': les, 'note': note})
         print(pid, sum(len(l['qs']) for l in les), 'questions', [len(l['qs']) for l in les])
     js = 'const GRP=' + json.dumps(parts, ensure_ascii=False, separators=(',', ':')) + ';'
     P = os.path.join(ROOT, 'index.html')

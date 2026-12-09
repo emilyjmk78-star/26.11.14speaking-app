@@ -4,6 +4,7 @@
 # fx | 레벨 | 틀린 문장 | 틀린 부분 | 고친 말 | 고친 문장 | 해설
 # tx | 레벨 | 질문 | 정답 | 해설
 # mx | 레벨 | 질문 | 정답1 ;; 정답2 ;; 정답3 | 해설   (칸 여러 개, 순서 상관없음)
+@print
 == 1
 ch | 1 | The girl ___ next to me is my cousin. | sits ;; *sitting | 정동사는 is 하나. girl을 꾸미는 자리는 준동사 sitting.
 ch | 1 | Students who ___ to join the club should sign up today. | *want ;; wanting | who 관계사절 안에도 정동사가 필요해요 → want.
@@ -204,3 +205,182 @@ mc | 3 | 밑줄 친 부분 중 어법상 틀린 것은? // Most of us have had t
 mc | 3 | 밑줄 친 ⓐ~ⓔ 중 어법상 옳은 것의 개수는? // When it comes to ⓐlearning a new language, mistakes are not something ⓑto avoid. In fact, ⓒmake mistakes is an essential part of the learning process. Students who are afraid of ⓓbeing corrected often stop speaking altogether. Teachers should create an atmosphere where students feel free ⓔtaking risks. | 1개 ;; 2개 ;; 3개 ;; 4개 ;; 5개 | 3 | 옳은 것 ⓐ ⓑ ⓓ. ⓒ Making ⓔ feel free to take
 mc | 3 | 밑줄 친 ⓐ~ⓔ 중 어법상 옳은 것의 개수는? // Some people seem ⓐto believe that success comes overnight. However, most successful people are said ⓑto have failed many times before they succeeded. Thomas Edison, for example, is famous for ⓒto try thousands of materials before he found the right one for the light bulb. Instead of giving up, he kept ⓓexperimenting. His story reminds us that failure is worth ⓔexperiencing. | 1개 ;; 2개 ;; 3개 ;; 4개 ;; 5개 | 4 | ⓒ만 틀림 → famous for trying (전치사 뒤 동명사)
 mc | 3 | 밑줄 친 ⓐ~ⓔ 중 어법상 옳은 것의 개수는? // Many parents worry about their children ⓐspend too much time on screens. However, completely ⓑbanning devices may not be the best solution. Experts suggest ⓒto set clear rules together with children. It is important for parents ⓓto explain why limits are necessary. Children who understand the reasons are more likely ⓔto follow the rules. | 1개 ;; 2개 ;; 3개 ;; 4개 ;; 5개 | 3 | 옳은 것 ⓑ ⓓ ⓔ. ⓐ spending(전치사 about 뒤) ⓒ suggest setting
+
+# ===== 아래부터 새로 만든 문제 (프린트와 다른 문장) =====
+@new
+== 1
+ch | 1 | The boy ___ a red cap is my brother. | wears ;; *wearing | 정동사는 is. boy를 꾸미는 자리 → 준동사 wearing
+ch | 1 | People who ___ in this town are very kind. | *live ;; living | who절 안에도 정동사가 필요 → live
+ch | 1 | ___ up early is good for your health. | Get ;; *Getting | 정동사는 is. 주어 자리 → 동명사 Getting
+ch | 2 | The plan to build a new library ___ a lot of support. | getting ;; *got | 주어 The plan 뒤에 정동사가 없어요 → got
+ch | 2 | A man ___ in the park found my wallet. | walked ;; *walking | 정동사 found가 이미 있어요 → 준동사 walking
+fx | 2 | The students waiting for the bus is cold. | is | are | The students waiting for the bus are cold. | 주어는 The students(복수) → are
+fx | 3 | The cookies baked by my mom tasting sweet. | tasting | tasted ## taste | The cookies baked by my mom tasted sweet. ## The cookies baked by my mom taste sweet. | baked·tasting 모두 준동사라 정동사가 없어요
+mc | 2 | 정동사가 없어서 틀린 문장은? | The girl singing on the stage is my friend. ;; To swim in this river is dangerous. ;; The book written by him selling well. ;; Playing games all day is not good. ;; The dog sleeping under the tree looks happy. | 3 | ③ selling → sells (sold)
+tx | 3 | 두 문장을 준동사를 써서 한 문장으로 만드세요. // The woman is my aunt. She is talking to my dad. | The woman talking to my dad is my aunt. | 정동사는 is 하나, talking은 woman을 꾸미는 준동사
+== 2
+ch | 1 | ___ English songs is my hobby. | *Singing ;; Sing | 주어 자리 → 동명사(to부정사)
+ch | 1 | My plan is ___ a new language this year. | learn ;; *to learn | 보어 자리 → to learn
+ch | 1 | We decided ___ to the beach. | *not to go ;; to not go | to부정사의 부정: not + to-V
+ch | 1 | Do you know ___ to make kimchi? | *how ;; why | why to-V는 없어요 → how to make
+ch | 1 | It is fun ___ with my friends. | *to play ;; play | 가주어 It ~ 진짜 주어 to play
+ch | 2 | I found ___ easy to use the new app. | *it ;; that | 가목적어 it
+ch | 2 | It took ___ two hours to finish the puzzle. | *us ;; for us | It takes + 사람 + 시간 + to-V
+mc | 1 | 어법상 틀린 문장은? | To ride a bike is fun. ;; She wants to be a doctor. ;; I don't know what to say. ;; Learn English are not easy. ;; It is important to sleep well. | 4 | 주어 자리 → Learning(To learn) English is not easy.
+mc | 2 | 밑줄 친 It이 가주어인 것은? | [[It]] is Sunday today. ;; [[It]] is my new bag. ;; [[It]] is hard to wake up early. ;; [[It]] is 5 o'clock now. ;; [[It]] is very hot outside. | 3 | 진짜 주어 to wake up early가 뒤에 있어요
+tx | 2 | 너는 언제 출발할지 알고 있니? (start) // Do you know ______? | when to start ## Do you know when to start? | 언제 ~할지 = when to-V
+tx | 2 | 의문사 + to부정사로 바꿔 쓰세요. // Tell me what I should buy for Mom. | Tell me what to buy for Mom. | what + 주어 + should V = what to-V
+tx | 2 | It으로 시작하여 바꿔 쓰세요. // To swim in the sea at night is dangerous. | It is dangerous to swim in the sea at night. | 가주어 It + 진짜 주어 to-V
+fx | 2 | I don't know why to say sorry. | why to say | why I should say | I don't know why I should say sorry. | why to-V는 없어요 → why + 주어 + should
+fx | 2 | She made a rule to keep her desk clean. | made a rule | made it a rule ## it | She made it a rule to keep her desk clean. | make it a rule to-V (가목적어 it)
+tx | 3 | 그녀는 일찍 일어나는 것이 어렵다는 것을 알았다. (find, hard, get up) | She found it hard to get up early. | find + it(가목적어) + 형용사 + to-V
+== 3
+ch | 1 | It is hard ___ me to wake up early. | *for ;; of | hard는 일반 형용사 → for
+ch | 1 | It was nice ___ you to help the old man. | for ;; *of | 'You were nice'가 말이 돼요(성격) → of
+ch | 1 | It is important ___ us to drink enough water. | *for ;; of | important는 일반 형용사 → for
+ch | 1 | It was foolish ___ him to believe the rumor. | for ;; *of | foolish는 성격 형용사 → of
+ch | 2 | It's polite ___ her to say thank you every time. | for ;; *of | polite는 성격 형용사 → of
+ch | 2 | It is impossible ___ a child to lift this rock. | *for ;; of | impossible은 일반 형용사 → for
+fx | 2 | It was brave for her to save the cat. | for her | of her | It was brave of her to save the cat. | brave(용감한)는 성격 → of
+fx | 2 | It is easy of him to solve the puzzle. | of him | for him | It is easy for him to solve the puzzle. | easy는 일반 형용사 → for
+mc | 2 | 빈칸에 for가 들어가는 것은? | It is kind ___ you to say so. ;; It was careless ___ me to lose it. ;; It is difficult ___ kids to read this book. ;; It was wise ___ her to wait. ;; It is rude ___ him to shout. | 3 | difficult만 일반 형용사(for), 나머지는 성격 형용사(of)
+tx | 2 | 우리가 그 문제를 푸는 것은 쉬웠다. (easy, us, solve) // It was ______ the problem. | easy for us to solve ## It was easy for us to solve the problem. | 일반 형용사 → for + 목적격
+tx | 3 | 나에게 선물을 주다니 너는 참 친절하구나. (nice, give) // It is ______ me a present. | nice of you to give ## It is nice of you to give me a present. | 성격 형용사 → of + 목적격
+== 4
+ch | 1 | I have a lot of homework ___. | *to do ;; doing | 명사(homework)를 뒤에서 꾸미는 to-V
+ch | 1 | She needs a pen to write ___. | *with ;; (아무것도 안 씀) | write with a pen → a pen to write with
+ch | 1 | Would you like ___? | *something hot to drink ;; hot something to drink ;; something to drink hot | -thing + 형용사 + to-V
+ch | 1 | He was the first student ___ the test. | *to finish ;; finishing | the first + 명사 + to-V
+ch | 2 | We need a chair to sit ___. | in ;; *on ;; with | sit on a chair → a chair to sit on
+ch | 2 | I have no one to talk ___. | *to ;; (아무것도 안 씀) | talk to someone → no one to talk to
+fx | 2 | She has no friends to play. | to play | to play with | She has no friends to play with. | play with friends → friends to play with
+fx | 2 | I want to buy new something to wear. | new something | something new | I want to buy something new to wear. | -thing + 형용사 어순
+ch | 2 | We are to meet at the gate at 3. // be to의 의미는? | *예정 ;; 의무 ;; 가능 ;; 의도 ;; 운명 | 정해진 시간 약속 → 예정
+ch | 2 | Students are to be quiet in the library. // be to의 의미는? | 예정 ;; *의무 ;; 가능 ;; 의도 ;; 운명 | ~해야 한다 → 의무
+ch | 3 | He was never to see his hometown again. // be to의 의미는? | 예정 ;; 의무 ;; 가능 ;; 의도 ;; *운명 | 다시는 못 볼 운명이었다 → 운명
+tx | 2 | She로 시작하여 바꿔 쓰세요. // It seems that she is angry. | She seems to be angry. | It seems that S V(같은 때) = S seems to-V
+tx | 3 | 나는 길에서 우연히 선생님을 만났다. (happen, meet, my teacher, on the street) | I happened to meet my teacher on the street. | happen to-V: 우연히 ~하다
+== 5
+ch | 1 | I went to the market ___ some apples. | *to buy ;; buying | 목적: ~하기 위해서
+ch | 1 | They were sad ___ the news. | *to hear ;; hearing | 감정의 원인: ~해서
+ch | 2 | This box is heavy to carry ___. | it ;; *(아무것도 안 씀) | 주어 This box가 carry의 목적어 → it 또 쓰면 X
+ch | 2 | He ran fast so as ___ the bus. | *not to miss ;; to not miss | so as not to-V
+ch | 2 | She opened the box, ___ find it empty. | *only to ;; in order to | only to: ~했지만 결국 (실망스러운 결과)
+ch | 2 | He must be kind ___ the old lady. | *to help ;; helping | 판단의 근거: ~하다니
+ch | 1 | The old man lived ___ 95. | *to be ;; being | live to be ~: ~살까지 살다 (결과)
+tx | 2 | in order to로 바꿔 쓰세요. // She studied hard so that she could pass the exam. | She studied hard in order to pass the exam. | so that S could V = in order to-V
+tx | 2 | so that으로 바꿔 쓰세요. // I left early in order to catch the train. | I left early so that I could catch the train. | in order to-V = so that S can(could) V
+ch | 1 | I was surprised to see him there. // to see의 의미는? | 목적 ;; *감정의 원인 ;; 판단의 근거 ;; 형용사 수식 ;; 결과 | 감정 형용사(surprised) 뒤 → 감정의 원인
+ch | 2 | His idea is easy to understand. // to understand의 의미는? | 목적 ;; 감정의 원인 ;; 판단의 근거 ;; *형용사 수식 ;; 결과 | easy를 꾸며 '~하기에' → 형용사 수식
+ch | 2 | She grew up to be a famous singer. // to be의 의미는? | 목적 ;; 감정의 원인 ;; 판단의 근거 ;; 형용사 수식 ;; *결과 | grow up to-V: 자라서 ~가 되다 → 결과
+mc | 3 | 밑줄 친 to부정사의 쓰임이 나머지와 다른 것은? | I came here [[to see]] you. ;; He saved money [[to buy]] a car. ;; She went out [[to walk]] her dog. ;; I want [[to eat]] pizza. ;; We got up early [[to watch]] the sunrise. | 4 | ④는 want의 목적어(명사적 용법), 나머지는 목적(부사적 용법)
+== 6
+tx | 2 | so ~ that으로 바꿔 쓰세요. // She was too tired to walk. | She was so tired that she couldn't walk. | too ~ to = so ~ that S can't (과거 couldn't)
+tx | 2 | so ~ that으로 바꿔 쓰세요. // He is strong enough to lift the box. | He is so strong that he can lift the box. | ~ enough to = so ~ that S can
+tx | 2 | too ~ to로 바꿔 쓰세요. // The tea is so hot that I can't drink it. | The tea is too hot for me to drink. ## The tea is too hot to drink. | 주어(The tea)와 같은 목적어 it은 빼요
+ch | 1 | He is ___ to ride the roller coaster. | *tall enough ;; enough tall | 형용사 + enough
+ch | 1 | It was ___ a hot day that we went swimming. | so ;; *such | such + a + 형용사 + 명사 + that
+ch | 1 | The bag was ___ heavy that I couldn't lift it. | too ;; *so | so ~ that
+ch | 2 | The question was too hard for me to answer ___. | it ;; *(아무것도 안 씀) | 주어와 같은 목적어는 쓰지 않아요
+ch | 2 | We have ___ to buy the tickets. | *enough money ;; money enough | 명사는 enough + 명사
+mc | 2 | 어법상 옳은 문장은? | She is too young that she can't drive. ;; The box was so heavy that I couldn't carry. ;; He was enough brave to go alone. ;; The soup is too salty for me to eat. ;; It was so a nice day that we went out. | 4 | ① too→so ② carry it ③ brave enough ⑤ such a nice day
+mc | 2 | 문장 전환이 바르지 않은 것은? | He was too sick to go out. → He was so sick that he couldn't go out. ;; She is smart enough to solve it. → She is so smart that she can solve it. ;; The river is too deep for us to swim in. → The river is so deep that we can't swim in it. ;; I was so hungry that I could eat a horse. → I was hungry enough to eat a horse. ;; The shirt is too small for me to wear. → The shirt is so small that I can't wear. | 5 | that절에서는 목적어를 다시 살려요 → can't wear it
+mc | 3 | 옳은 문장을 모두 고르세요. | The music was so loud that I couldn't sleep. ;; He is enough old to vote. ;; The cake was too sweet for me to eat it. ;; She ran fast enough to win the race. ;; It was such cold that we stayed home. | 1,4 | ② old enough ③ it 빼기 ⑤ so cold
+tx | 3 | 그 상자는 내가 들기에 너무 무거웠다. (too, heavy, lift) | The box was too heavy for me to lift. | too + 형용사 + for 목적격 + to-V (it은 쓰지 않아요)
+tx | 3 | 그는 그 문제를 풀 만큼 충분히 똑똑하다. (smart, enough, solve, the problem) | He is smart enough to solve the problem. | 형용사 + enough + to-V
+== 7
+ch | 1 | She agreed ___ me. | *to help ;; helping | agree + to-V
+ch | 1 | I expect ___ the game. | *to win ;; winning | expect + to-V
+ch | 1 | He failed ___ the exam. | *to pass ;; passing | fail to-V: ~하지 못하다
+ch | 2 | I would rather walk ___ take a taxi. | *than ;; to | would rather A than B
+ch | 2 | You had better ___ late. | *not be ;; not to be | had better not + 동사원형
+ch | 2 | She did nothing but ___ TV all day. | *watch ;; to watch | do nothing but + 동사원형
+fx | 2 | A: Can you come to my party? B: I'd like, but I can't. | I'd like | I'd like to ## like to ## to | I'd like to, but I can't. | 대부정사: to는 남겨요
+fx | 2 | You had better to see a doctor. | to see | see | You had better see a doctor. | had better + 동사원형
+ch | 2 | ___, he is the best player on our team. (말할 필요도 없이) | *Needless to say ;; Needless saying | needless to say: 말할 필요도 없이
+tx | 3 | 나는 그 책을 살 여유가 없다. (afford, buy, the book) | I can't afford to buy the book. | can't afford to-V
+tx | 3 | 그녀는 매일 일기를 쓰는 것을 원칙으로 한다. (make it a rule, keep a diary) | She makes it a rule to keep a diary every day. | make it a rule to-V
+== 8
+ch | 1 | She seems ___ happy now. | *to be ;; to have been | now = 같은 때 → to-V
+ch | 2 | He seems ___ sick last week. | to be ;; *to have been | last week(더 과거) → to have p.p.
+ch | 2 | This letter needs ___ today. | to send ;; *to be sent | 편지는 '보내지는' 것 → to be p.p.
+ch | 2 | Everyone wants ___ by others. | to love ;; *to be loved | 사랑'받기'를 원함 → to be p.p.
+ch | 3 | The castle is said ___ 500 years ago. | to build ;; *to have been built | 성은 '지어진' 것 + 더 과거 → to have been p.p.
+ch | 3 | She seems ___ a lot of money when she was young. | to make ;; *to have made | when she was young(더 과거) → to have p.p.
+tx | 2 | It으로 시작하여 바꿔 쓰세요. // She seems to like music. | It seems that she likes music. | 같은 때 → 현재
+tx | 3 | It으로 시작하여 바꿔 쓰세요. // He seems to have lost his key. | It seems that he lost his key. ## It seems that he has lost his key. | to have p.p. → 더 과거(lost)
+tx | 3 | They로 시작하여 바꿔 쓰세요. // It seemed that they were tired. | They seemed to be tired. | 같은 때 → to-V
+tx | 3 | He로 시작하여 바꿔 쓰세요. // It is said that he was a great singer. | He is said to have been a great singer. | 더 과거 → to have p.p.
+mc | 3 | 두 문장의 의미가 같지 않은 것은? | It seems that she is busy. = She seems to be busy. ;; It seems that he was rich. = He seems to have been rich. ;; It seemed that they knew the answer. = They seemed to know the answer. ;; It is said that the tower was built in 1900. = The tower is said to be built in 1900. ;; It seems that you are tired. = You seem to be tired. | 4 | 더 과거 + 수동 → to have been built
+mc | 2 | 어법상 옳은 것은? | I want to invite to the party. ;; He hopes to be chosen as captain. ;; The room needs to clean. ;; She seems to have been happy now. ;; This book is said to write in 1800. | 2 | ① to be invited ③ to be cleaned ④ to be ⑤ to have been written
+== 9
+ch | 1 | Watching movies ___ fun. | *is ;; are | 동명사 주어는 단수
+ch | 1 | My hobby is ___ pictures. | *taking ;; take | 보어 자리 → 동명사
+ch | 1 | She is good at ___. | *drawing ;; draw | 전치사 뒤 → 동명사
+ch | 1 | Thank you for ___ me. | *helping ;; help | 전치사 for 뒤 → 동명사
+ch | 1 | Look at the [[running]] dog! // 밑줄 친 단어는? | 동명사 ;; *현재분사 | 달리고 있는 개 → 현재분사
+ch | 2 | I need new [[running]] shoes. // 밑줄 친 단어는? | *동명사 ;; 현재분사 | 달리기 위한(용도) 신발 → 동명사
+ch | 2 | My dream is [[becoming]] a pilot. // 밑줄 친 단어는? | *동명사 ;; 현재분사 | 꿈 = 조종사가 되는 것(보어) → 동명사
+ch | 2 | The baby is [[crying]] loudly. // 밑줄 친 단어는? | 동명사 ;; *현재분사 | 울고 있는 중(진행형) → 현재분사
+fx | 2 | Reading comic books are fun. | are | is | Reading comic books is fun. | 동명사 주어는 단수 → is
+mc | 2 | 밑줄 친 부분이 현재분사인 것은? | I like [[swimming]] in the sea. ;; [[Walking]] is good exercise. ;; Where is the [[waiting]] room? ;; Look at the [[smiling]] girl. ;; Her job is [[teaching]] kids. | 4 | 웃고 있는 소녀 → 현재분사. 나머지는 동명사
+tx | 2 | 동명사를 주어로 영작하세요. // 일찍 자는 것은 건강에 좋다. (go to bed, early, good for) | Going to bed early is good for your health. ## Going to bed early is good for health. ## Going to bed early is good for you. | 동명사 주어 + 단수 동사 is
+== 10
+ch | 1 | I want ___ a new phone. | *to buy ;; buying | want + to-V
+ch | 1 | She keeps ___ the same song. | to sing ;; *singing | keep + -ing
+ch | 1 | We plan ___ Jeju next month. | *to visit ;; visiting | plan + to-V
+ch | 1 | Do you mind ___ the door? | to close ;; *closing | mind + -ing
+ch | 1 | He gave up ___ chocolate. | to eat ;; *eating | give up + -ing
+ch | 2 | Remember ___ the lights when you leave. | *to turn off ;; turning off | 앞으로 할 일 → remember to-V
+ch | 2 | I remember ___ him at the party last year. | to meet ;; *meeting | 이미 한 일(last year) → remember -ing
+ch | 2 | She stopped ___ a picture of the flowers. (사진을 찍으려고 멈췄다) | *to take ;; taking | ~하기 위해 멈추다 → stop to-V
+ch | 2 | Try ___ this cake. It's really good! (시험 삼아 먹어 봐) | to eat ;; *eating | 시험 삼아 해 보다 → try -ing
+ch | 3 | We regret ___ you that the store is closed. (알리게 되어 유감이다) | *to tell ;; telling | ~하게 되어 유감이다 → regret to-V
+fx | 2 | I enjoy to play baseball. | to play | playing | I enjoy playing baseball. | enjoy + -ing
+fx | 2 | She decided going abroad. | going | to go | She decided to go abroad. | decide + to-V
+fx | 3 | Don't forget meeting me at 5 tomorrow. | meeting | to meet | Don't forget to meet me at 5 tomorrow. | 앞으로 할 일(tomorrow) → forget to-V
+mc | 2 | 빈칸에 들어갈 수 없는 것은? // I ______ reading books. | enjoy ;; finished ;; want ;; like ;; gave up | 3 | want는 to부정사만 → want to read
+== 11
+ch | 1 | I'm sorry for ___ late. | *being ;; to be | 전치사 뒤 → 동명사
+ch | 1 | Do you mind ___ opening the window? | *my ;; I | 동명사의 의미상 주어 → 소유격(목적격)
+ch | 2 | She is proud of ___ won the prize. | being ;; *having | 이미 받은 상 → having p.p.
+ch | 2 | He hates ___ at by others. | laughing ;; *being laughed | 비웃음을 '당하는' 것 → being p.p.
+ch | 2 | My bike needs ___. | *fixing ;; to fix | need + -ing = 수동 (= to be fixed)
+ch | 2 | I apologize for ___ on time. | *not coming ;; coming not | 동명사 부정: not + -ing
+ch | 3 | He was angry at ___ lied to. | *having been ;; having | 먼저 거짓말을 '들은' 것 → having been p.p.
+fx | 3 | Me being late made the teacher angry. | Me | My | My being late made the teacher angry. | 문장 맨 앞 동명사 주어의 의미상 주어 → 소유격
+fx | 2 | I'm sure of he winning the race. | he | his ## him | I'm sure of his winning the race. ## I'm sure of him winning the race. | 의미상 주어 → 소유격(목적격). 주격 he는 X
+tx | 3 | 동명사로 바꿔 쓰세요. // I'm sure that she passed the test. // I'm sure of ______. | her having passed the test ## I'm sure of her having passed the test. | 더 과거 → having p.p., 의미상 주어 her
+tx | 3 | 그는 거짓말한 것을 부끄러워한다. (ashamed, lie) // He is ______. | ashamed of having lied ## He is ashamed of having lied. ## ashamed of lying ## He is ashamed of lying. | be ashamed of + (having) -ing
+== 12
+ch | 1 | I look forward to ___ you soon. | see ;; *seeing | look forward to -ing
+ch | 1 | This book is worth ___. | *reading ;; to read | be worth -ing
+ch | 1 | She spent two hours ___ her room. | *cleaning ;; to clean | spend + 시간 + -ing
+ch | 1 | I couldn't help ___. | *crying ;; to cry | cannot help -ing
+ch | 1 | I feel like ___ a walk. | *taking ;; to take | feel like -ing
+ch | 1 | He is busy ___ for the test. | *studying ;; to study | be busy -ing
+ch | 2 | The noise kept me from ___. | sleep ;; *sleeping | keep A from -ing
+ch | 2 | She is used to ___ alone. | live ;; *living | be used to -ing: ~에 익숙하다
+ch | 2 | This knife is used to ___ bread. | *cut ;; cutting | be used to V: ~하는 데 사용되다
+fx | 2 | I have trouble to remember names. | to remember | remembering | I have trouble remembering names. | have trouble -ing
+fx | 2 | It is no use cry over it. | cry | crying | It is no use crying over it. | It is no use -ing
+tx | 3 | 나는 너와 함께 일하기를 고대한다. (look forward to, work) | I look forward to working with you. ## I'm looking forward to working with you. | look forward to -ing
+tx | 3 | 축구에 관해서라면 그가 최고다. (when it comes to, play soccer) | When it comes to playing soccer, he is the best. | when it comes to -ing
+== 13
+mc | 3 | 다음 중 어법상 옳은 것은? | It was kind for him to carry my bag. ;; I found it hard to sleep last night. ;; She avoided to answer the question. ;; He seems to be sick yesterday. ;; The cake is too sweet to eat it. | 2 | ① of him ③ answering ④ to have been ⑤ it 빼기
+mc | 3 | 다음 중 어법상 틀린 것은? | He promised to keep the secret. ;; I'm used to getting up early. ;; The car needs washing. ;; She is busy to do her homework. ;; It is no use worrying about it. | 4 | be busy -ing → busy doing
+mc | 3 | 어법상 옳은 것을 모두 고르세요. | I remember visiting Paris when I was ten. ;; He suggested to go out for dinner. ;; It's important for us to exercise. ;; She has no house to live. ;; I'd rather stay home than go out. | 1,3,5 | ② suggested going ④ to live in
+mc | 3 | 어법상 옳은 문장의 개수는? // ⓐ Learning English is fun. // ⓑ She enjoys to cook. // ⓒ It was wise of you to wait. // ⓓ I have nothing to do. // ⓔ He gave up to smoke for his health. | 1개 ;; 2개 ;; 3개 ;; 4개 ;; 5개 | 3 | 옳은 것 ⓐ ⓒ ⓓ. ⓑ enjoys cooking ⓔ gave up smoking
+mc | 3 | 밑줄 친 to부정사의 쓰임이 나머지와 다른 것은? | I have a lot of work [[to do]]. ;; She needs a friend [[to talk]] with. ;; Give me something [[to drink]]. ;; It is time [[to go]] to bed. ;; He wants [[to go]] home. | 5 | ⑤는 목적어(명사적), 나머지는 명사를 꾸미는 형용사적 용법
+mc | 3 | (A), (B), (C)에 알맞은 것은? // • She refused (A) [ to help / helping ] him. // • I'm looking forward to (B) [ see / seeing ] you. // • He is said (C) [ to be / to have been ] a soldier when he was young. | to help – see – to be ;; to help – seeing – to have been ;; helping – seeing – to have been ;; helping – see – to be ;; to help – seeing – to be | 2 | refuse to-V / look forward to -ing / 과거 → to have been
+mc | 3 | 다음 중 문장 전환이 바르지 않은 것은? | It seems that he is happy. = He seems to be happy. ;; She was so weak that she couldn't walk. = She was too weak to walk. ;; I don't know where I should go. = I don't know where to go. ;; It is said that he was a doctor. = He is said to be a doctor. ;; I'm sure that you will pass. = I'm sure of your passing. | 4 | 더 과거 → He is said to have been a doctor.
+mc | 3 | 빈칸에 알맞은 것은? // I'll never forget ______ the Eiffel Tower last summer. | to see ;; seeing ;; see ;; to have seen ;; being seen | 2 | 이미 한 일(last summer) → forget -ing
+mc | 3 | 빈칸에 알맞은 것은? // The man denied ______ the window. | to break ;; break ;; breaking ;; to have broken ;; broke | 3 | deny + -ing
+mx | 3 | [서술형] 어법상 틀린 부분 2군데를 찾아 고친 말을 쓰세요. // I'm looking forward to visit you. It is kind for you to invite me. | visiting ## to visiting ;; of you ## kind of you ## of | look forward to -ing / kind는 성격 형용사 → of
+tx | 3 | [서술형] enough를 사용하여 바꿔 쓰세요. // She is so wise that she can solve the problem. | She is wise enough to solve the problem. | so ~ that S can = 형용사 + enough to-V
+tx | 3 | [서술형] It으로 시작하여 바꿔 쓰세요. // He is believed to have stolen the money. | It is believed that he stole the money. ## It is believed that he has stolen the money. | to have p.p. → 더 과거(stole)
+== 14
+mc | 3 | 밑줄 친 부분 중 어법상 틀린 것은? // ①Keeping a diary is a great habit. It helps you ②remember important moments. Many people find it difficult ③to write every day, but it becomes easier with practice. Some people give up ④writing after a week. However, if you keep ⑤to write, you will see your progress. | ① Keeping ;; ② remember ;; ③ to write ;; ④ writing ;; ⑤ to write | 5 | keep + -ing → keep writing
+mc | 3 | 밑줄 친 부분 중 어법상 틀린 것은? // Many students want ①to get good grades. The best way ②to do this is to study a little every day. ③Studying late at night is not a good idea because your brain needs rest. Teachers suggest ④to review lessons on the same day. Students who manage ⑤to follow this advice usually do well. | ① to get ;; ② to do ;; ③ Studying ;; ④ to review ;; ⑤ to follow | 4 | suggest + -ing → reviewing
+mc | 3 | 밑줄 친 ⓐ~ⓔ 중 어법상 옳은 것의 개수는? // Recycling is important ⓐto protect the earth. It is necessary for everyone ⓑjoining this effort. People should avoid ⓒusing plastic bags. ⓓBringing your own bag is easy. Small actions are worth ⓔto try. | 1개 ;; 2개 ;; 3개 ;; 4개 ;; 5개 | 3 | 옳은 것 ⓐ ⓒ ⓓ. ⓑ to join ⓔ worth trying
+mc | 3 | 밑줄 친 부분 중 어법상 틀린 것은? // Last weekend, I decided ①to clean my room. I found an old photo album while ②cleaning. I remember ③to take those pictures with my grandpa when I was little. Looking at them made me ④feel happy. I am planning ⑤to visit him soon. | ① to clean ;; ② cleaning ;; ③ to take ;; ④ feel ;; ⑤ to visit | 3 | 어릴 때 이미 찍은 사진 → remember taking
