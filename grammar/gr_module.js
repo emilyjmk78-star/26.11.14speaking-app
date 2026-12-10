@@ -91,11 +91,12 @@ function grFinish(){
 /* 화면: 학생 */
 function grView(){
   const T=S.user.role==='teacher';
+  if(!GRP.some(p=>(p.div||'mid')===S.div))return soonCard('✏️ '+DIVN[S.div]+' Grammar','');
   if(T&&(S.gt||'res')!=='try')return grTeacher();
   const s=grMe();if(!s)return '';
   if(S.gs)return (T?grTTabs():'')+grQuizView(s);
   if(S.gl)return (T?grTTabs():'')+grLessonView(s);
-  const ps=grParts(s);
+  const ps=grParts(s).filter(p=>(p.div||'mid')===S.div);
   if(!ps.length)return '<div class="card" style="cursor:default;min-height:0"><div class="big">🔒 열린 문법 과정이 없어요</div><div class="hint">선생님께 문의해 주세요.</div></div>';
   return (T?grTTabs()+'<p class="fb ok">학생 화면 미리보기예요. 여기서 푼 결과는 저장되지 않아요.</p>':'')+ps.map(p=>{
     const xs=p.lessons.reduce((a,l)=>a+grWrongIds(s,l).length,0);

@@ -84,7 +84,7 @@ def build():
                         'full': l['title'], 'tags': l['tags'], 'c': l['c'], 'qs': qs, 'photo': str(l['no']) in meta.get('photo', [])})
         nf = os.path.join(ROOT, 'grammar', pid + '_note.txt')
         note = [x.rstrip('\n') for x in open(nf, encoding='utf8') if x.strip()] if os.path.exists(nf) else []
-        parts.append({'id': pid, 'title': meta['title'], 'sub': meta.get('sub', ''), 'lessons': les, 'note': note})
+        parts.append({'id': pid, 'title': meta['title'], 'sub': meta.get('sub', ''), 'div': meta.get('div', 'mid'), 'lessons': les, 'note': note})
         print(pid, sum(len(l['qs']) for l in les), 'questions', [len(l['qs']) for l in les])
     js = 'const GRP=' + json.dumps(parts, ensure_ascii=False, separators=(',', ':')) + ';'
     P = os.path.join(ROOT, 'index.html')
