@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EJ English · 진단 테스트 관리자</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:#EEF1F7;--paper:#FFFFFF;--ink:#16213D;--muted:#5D6782;--line:#DDE2EE;--navy:#1D2B53;
+--A:#2F6FE4;--B:#12A07A;--C:#EE7B2C;--D:#8A4FD8;--E:#E0533D;--F:#2FB3A3;--G:#E9A825;
+--good:#12A07A;--good-soft:#DDF4EC;--warn:#E0533D;--warn-soft:#FCE5E1;--gold:#E9A825;--gold-soft:#FDF3DA;
+--en:"Lexend","Noto Sans KR",system-ui,sans-serif;--ko:"Noto Sans KR","Lexend",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--ko);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+#v-report .wrap{max-width:880px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row > *{flex:1 1 140px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stats div{background:var(--bg);border-radius:12px;padding:12px 14px}
+.stats span{display:block;font-size:12px;color:var(--muted)}.stats b{font:700 24px var(--en)}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{font:700 13px var(--ko);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:6px 14px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:700;border-top:0}
+td.code{font:700 15px var(--en);white-space:nowrap}
+.pill2{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.p-used{background:var(--good-soft);color:var(--good)}.p-new{background:var(--gold-soft);color:#8a6200}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+.act button,.sm{font:700 12px var(--ko);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.act .del{color:var(--warn)}
+.newcodes{background:var(--gold-soft);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.newcodes[hidden]{display:none}
+.newcodes .list{font:700 18px var(--en);letter-spacing:.04em;word-break:break-all}
+textarea.inp{font:14px var(--ko);min-height:110px}
+@media(max-width:720px){
+  thead{display:none}
+  tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+  td{border:0;padding:2px 0}
+  td[data-k]:empty{display:none}
+  td[data-k]::before{content:attr(data-k) " · ";color:var(--muted);font-size:12px}
+  td.actions{grid-column:1/-1}
+}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;z-index:30}
+</style>
+<link rel="stylesheet" href="report.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="screen" id="v-login">
+  <header class="hero"><div class="wrap"><div class="top" id="brand"></div><h1>진단 테스트 관리자</h1><p class="sub">코드 만들기 · 제출 현황 · 학생별 리포트</p></div></header>
+  <main class="wrap app-main" style="max-width:520px">
+    <form class="card" id="f-login">
+      <label class="f">관리자 비밀번호<input class="inp" type="password" id="pw" autocomplete="current-password"></label>
+      <p class="errmsg" id="login-err" role="alert"></p>
+      <button class="btn" type="submit">들어가기</button>
+    </form>
+  </main>
+</div>
+
+<div class="screen" id="v-list" hidden>
+  <header class="hero" style="padding:18px 0"><div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <h1 style="font-size:22px;margin:0">진단 테스트 관리자</h1>
+    <div class="act"><a class="sm" href="/" target="_blank" style="text-decoration:none">학부모 화면 열기</a><button class="sm" id="logout" type="button">로그아웃</button></div>
+  </div></header>
+  <main class="wrap app-main" style="padding-bottom:56px">
+    <section class="card">
+      <h2>코드 만들기</h2>
+      <form class="row" id="f-gen">
+        <label class="f" style="flex:0 1 120px">개수<input class="inp" type="number" id="g-count" min="1" max="100" value="10"></label>
+        <label class="f" style="flex:2 1 220px">메모 (선택 · 예: 12월 인스타 이벤트)<input class="inp" id="g-memo" maxlength="50"></label>
+        <button class="btn" type="submit" style="flex:0 1 160px">만들기</button>
+      </form>
+      <div class="newcodes" id="newcodes" hidden>
+        <b>새로 만든 코드</b>
+        <div class="list" id="newlist"></div>
+        <div class="act"><button class="sm" type="button" id="copy-new">코드만 복사</button></div>
+      </div>
+      <details>
+        <summary style="cursor:pointer;font-weight:700">DM 문구 바꾸기</summary>
+        <p class="hint" style="margin:8px 0">{링크}와 {코드} 자리에 실제 주소와 코드가 들어가요. 이 휴대폰/PC에 저장돼요.</p>
+        <textarea class="inp" id="dm-tpl"></textarea>
+      </details>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2>코드 목록</h2>
+        <div class="act"><button class="sm" type="button" id="reload">새로고침</button><button class="sm" type="button" id="csv">엑셀(CSV) 받기</button></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="filters" id="filters">
+        <button type="button" data-f="all" aria-pressed="true">전체</button>
+        <button type="button" data-f="new" aria-pressed="false">미사용</button>
+        <button type="button" data-f="used" aria-pressed="false">사용됨</button>
+      </div>
+      <input class="inp" id="search" placeholder="코드·학생 이름·메모 검색" style="font-size:15px;padding:10px 14px">
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>코드</th><th>상태</th><th>메모</th><th>만든 날</th><th>사용 시각</th><th>학생</th><th>점수</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+<div class="screen" id="v-report" hidden></div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="box"><h3 id="m-title"></h3><div id="m-body"></div><div class="btns" id="m-btns"></div></div>
+</div>
+
+<script src="config.js"></script>
+<script src="report.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

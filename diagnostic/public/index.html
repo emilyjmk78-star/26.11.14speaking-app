@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EJ English · 예비 중1 문법 진단 테스트</title>
+<meta name="robots" content="noindex">
+<script>if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:#EEF1F7;--paper:#FFFFFF;--ink:#16213D;--muted:#5D6782;--line:#DDE2EE;--navy:#1D2B53;
+--A:#2F6FE4;--B:#12A07A;--C:#EE7B2C;--D:#8A4FD8;--E:#E0533D;--F:#2FB3A3;--G:#E9A825;
+--good:#12A07A;--good-soft:#DDF4EC;--warn:#E0533D;--warn-soft:#FCE5E1;--gold:#E9A825;--gold-soft:#FDF3DA;
+--en:"Lexend","Noto Sans KR",system-ui,sans-serif;--ko:"Noto Sans KR","Lexend",system-ui,sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0E1322;--paper:#161D30;--ink:#E8ECF6;--muted:#9AA3BC;--line:#28314A;--navy:#24345F;--good-soft:#15362C;--warn-soft:#3D1F1C;--gold-soft:#3A3018}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--ko);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="report.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- 1. 코드 입력 -->
+<div class="screen" id="s-code">
+  <header class="hero"><div class="wrap">
+    <div class="top" id="brand1"></div>
+    <h1>예비 중1 문법 진단 테스트</h1>
+    <p class="sub">"중학교 첫 시험, 우리 아이는 준비됐을까?" 초등 문법 + 중학교 1학년 시험 유형 적응도 체크</p>
+    <div class="stripe-slot"></div>
+  </div></header>
+  <main class="wrap app-main">
+    <form class="card" id="f-code" novalidate>
+      <h2>입장 코드를 입력해 주세요</h2>
+      <p class="hint">인스타그램 DM으로 받은 코드예요. 코드 하나로 한 번만 제출할 수 있어요.</p>
+      <div class="codebox"><span>EJ-</span><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="0000" aria-label="코드 숫자"></div>
+      <p class="errmsg" id="code-err" role="alert"></p>
+      <button class="btn" type="submit">다음</button>
+      <p class="hint">이미 제출한 코드를 다시 넣으면 결과 리포트를 다시 볼 수 있어요.</p>
+    </form>
+  </main>
+</div>
+
+<!-- 2. 학생 정보 -->
+<div class="screen" id="s-info" hidden>
+  <header class="hero"><div class="wrap">
+    <div class="top" id="brand2"></div>
+    <h1>학생 정보</h1>
+    <p class="sub">리포트에 표시될 이름과 학년을 입력해 주세요.</p>
+  </div></header>
+  <main class="wrap app-main">
+    <form class="card" id="f-info" novalidate>
+      <label class="f">학생 이름<input class="inp" id="name" maxlength="20" autocomplete="off" placeholder="예: 김민지"></label>
+      <div class="f"><b style="font-size:14px">학년</b>
+        <div class="grades" id="grades"></div>
+      </div>
+      <p class="errmsg" id="info-err" role="alert"></p>
+      <button class="btn" type="submit">답안 입력하기</button>
+      <p class="hint">입력한 이름과 답안은 결과 리포트와 학습 상담에만 사용돼요.</p>
+    </form>
+  </main>
+</div>
+
+<!-- 3. OMR 답안 -->
+<div class="screen" id="s-omr" hidden>
+  <div class="sticky"><div class="wrap" style="display:block">
+    <div style="display:flex;justify-content:space-between;gap:10px"><b id="omr-who"></b><span id="omr-count">0 / 25</span></div>
+    <div class="pbar"><i id="omr-bar"></i></div>
+  </div></div>
+  <main class="wrap app-main">
+    <div class="card" style="gap:6px">
+      <h2>답안 입력 (OMR)</h2>
+      <p class="hint">시험지에 표시한 답을 1번부터 골라 주세요. 다시 누르면 선택이 취소돼요. 입력 중인 답은 이 휴대폰에 임시 저장돼요.</p>
+    </div>
+    <div id="omr"></div>
+  </main>
+  <div class="bar-fixed"><div class="wrap">
+    <div class="prog"><span id="omr-count2">0 / 25</span><small>입력한 문항</small></div>
+    <button class="btn gold" id="btn-submit" type="button">결과 보기</button>
+  </div></div>
+</div>
+
+<!-- 4. 결과 리포트 -->
+<div class="screen" id="s-report" hidden></div>
+
+<div class="screen loading" id="s-loading" hidden>잠시만 기다려 주세요…</div>
+
+<!-- 모달 -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="box">
+    <h3 id="m-title"></h3>
+    <div id="m-body"></div>
+    <div class="btns" id="m-btns"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="report.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

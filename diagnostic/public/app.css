@@ -1,0 +1,51 @@
+/* 입력 화면(코드·학생 정보·OMR) */
+.screen[hidden]{display:none!important}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.app-main{padding-block:24px 120px;display:flex;flex-direction:column;gap:18px}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.inp{font:500 18px var(--ko);padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);width:100%}
+.inp:focus{outline:none;border-color:var(--A)}
+.codebox{display:flex;align-items:center;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper)}
+.codebox:focus-within{border-color:var(--A)}
+.codebox span{font:700 26px var(--en);padding:0 4px 0 18px;color:var(--navy)}
+:root[data-theme=dark] .codebox span{color:#fff}
+.codebox input{font:700 26px var(--en);letter-spacing:.2em;border:0;padding:14px 10px;flex:1;background:transparent;color:var(--ink);width:100%}
+.codebox input:focus{outline:none}
+.btn{font:900 17px var(--ko);border:0;border-radius:14px;padding:16px;background:var(--navy);color:#fff;cursor:pointer;width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:#3a2a00}
+.errmsg{color:var(--warn);font-weight:700;font-size:14px;min-height:1em}
+.hint{font-size:13px;color:var(--muted)}
+.grades{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.grades button{font:700 15px var(--ko);padding:12px 6px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.grades button[aria-pressed=true]{border-color:var(--A);background:#E5EEFD;color:#16213D}
+/* OMR */
+.part-h{font-weight:900;font-size:15px;padding:10px 4px 4px;display:flex;align-items:center;gap:8px}
+.part-h i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.omr{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.orow{display:grid;grid-template-columns:44px repeat(5,1fr);align-items:center;gap:4px;padding:8px 10px;border-top:1px solid var(--line);scroll-margin-top:90px}
+.orow:first-child{border-top:0}
+.orow.miss{background:var(--warn-soft)}
+.orow .no{font:700 16px var(--en);text-align:center;color:var(--navy)}
+:root[data-theme=dark] .orow .no{color:#fff}
+.orow button{justify-self:center;width:44px;height:44px;border-radius:50%;border:2px solid #C9CFDE;background:var(--paper);color:var(--muted);font:700 20px var(--ko);cursor:pointer;display:grid;place-items:center;padding:0;line-height:1}
+.orow button[aria-pressed=true]{background:#16213D;border-color:#16213D;color:#fff}
+:root[data-theme=dark] .orow button[aria-pressed=true]{background:#E8ECF6;border-color:#E8ECF6;color:#16213D}
+.bar-fixed{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.bar-fixed .wrap{display:flex;gap:12px;align-items:center;padding:0}
+.prog{flex:none;font:700 14px var(--en);min-width:76px}
+.prog small{display:block;font:500 11px var(--ko);color:var(--muted)}
+.sticky{position:sticky;top:0;z-index:4;background:var(--navy);color:#fff;padding:10px 0}
+.sticky .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.sticky .pbar{height:5px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:8px;overflow:hidden}
+.sticky .pbar i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+/* 모달 */
+.modal{position:fixed;inset:0;background:rgba(10,15,30,.55);display:grid;place-items:center;padding:20px;z-index:20}
+.modal[hidden]{display:none}
+.modal .box{background:var(--paper);color:var(--ink);border-radius:18px;padding:22px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
+.modal h3{font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:700 14px var(--en);border:0;border-radius:99px;background:var(--warn-soft);color:var(--warn);padding:6px 12px;cursor:pointer}
+.btns{display:flex;gap:8px}
+.loading{text-align:center;padding:60px 0;color:var(--muted)}

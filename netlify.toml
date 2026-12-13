@@ -10,3 +10,11 @@
     Permissions-Policy = "microphone=(self)"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# diagnostic/ 폴더는 Cloudflare Pages로 따로 배포하는 진단 테스트 앱이에요.
+# 정답표(lib/test.js)가 들어 있으니 Netlify에서는 절대 공개하지 않아요.
+[[redirects]]
+  from = "/diagnostic/*"
+  to = "/404.html"
+  status = 404
+  force = true
