@@ -2772,6 +2772,8 @@ function stampCard(s,T){const N=ckTotal(s),g=ckGifts(s),cur=Math.max(0,N-10*g),r
   return '<div class="stcard"><div class="row"><b>🏅 '+(T?esc(s.name)+' 도장':'내 도장')+' 모두 '+fmtN(N)+'개</b><span class="meta">'+(g?'🎁 상 '+g+'번 받음 · ':'')+(ready?'<b style="color:#d64545">10개 모았어요! 상 받을 차례 🎉</b>':'다음 상까지 '+fmtN(10-cur)+'개')+'</span></div>'
    +'<div class="stslots">'+Array.from({length:10},(_,i)=>cur>=i+1?stampHtml(10*g+i+1):cur>=i+0.5?stampHtml(10*g+i+0.5,true):'<span class="stempty">'+(i+1)+'</span>').join('')+'</div>'
    +(T&&ready?'<div class="acts"><button class="btn main" data-act="ckgift">🎁 상 줬어요 (새 도장판 시작)</button></div>':'')+'</div>'}
+const ckBk={get(k){try{return JSON.parse(localStorage.getItem('ej_ck_'+k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem('ej_ck_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('ej_ck_'+k)}catch(e){}}};
+const ckSame=(a,b)=>JSON.stringify(a.filter(x=>x.t.trim()).map(x=>x.t.trim()))===JSON.stringify(b.map(x=>String(x.t).trim()));
 function ckRoster(){
   const names=CK_NAMES.slice();
   DB.students.forEach(s=>{if(s.chkName&&!names.some(n=>ckN(n)===ckN(s.chkName)))names.push(s.chkName)});
@@ -2801,10 +2803,11 @@ function ckTeacher(){
       +(free.length?'<div class="two"><label class="fld"><span class="label">다른 이름으로 가입했다면 계정을 골라 연결하세요</span><select id="cklink">'+free.map(x=>'<option value="'+x.uid+'">'+esc(x.name)+(x.email?' ('+esc(x.email)+')':'')+'</option>').join('')+'</select></label></div><div class="acts"><button class="btn" data-act="cklink">'+esc(r.name)+'(으)로 연결</button></div>':'');
   }else{
     const key=s.uid+'|'+wk;
-    if(!S.ck||S.ck.key!==key){const it=ckItems(s,wk);S.ck={key:key,rows:it.map(x=>({id:x.id,t:x.t})),msg:''};while(S.ck.rows.length<5)S.ck.rows.push({id:'',t:''})}
+    if(!S.ck||S.ck.key!==key){const it=ckItems(s,wk),bk=ckBk.get(key);S.ck={key:key,rows:it.map(x=>({id:x.id,t:x.t})),msg:''};if(bk&&bk.rows&&!ckSame(bk.rows,it)){S.ck.rows=bk.rows;S.ck.msg='⚠️ 아직 저장되지 않은 숙제가 있어서 불러왔어요. 「저장」을 눌러 주세요.'}else if(bk)ckBk.del(key);while(S.ck.rows.length<5)S.ck.rows.push({id:'',t:''})}
+    const dirty=!ckSame(S.ck.rows,ckItems(s,wk));
     const pw=ckWeek(off-1),prev=ckItems(s,pw),empty=!S.ck.rows.some(x=>x.t.trim());
     body='<ol class="ckl ckedit">'+S.ck.rows.map((x,i)=>{const d=x.id?ckDone(s,wk,x.id):'';return '<li><b class="ckno">'+(i+1)+'.</b><input type="text" id="cki'+i+'" value="'+esc(x.t)+'" placeholder="숙제 '+(i+1)+'" autocomplete="off"><span class="ckst '+(d?'ok':'')+'">'+(d?'✅ '+ckDt(d):x.id?'⬜ 아직':'')+'</span></li>'}).join('')+'</ol>'
-     +'<div class="acts"><button class="btn main" data-act="cksave">저장</button><button class="btn" data-act="ckrow">+ 줄 추가</button>'+(empty&&prev.length?'<button class="btn" data-act="ckcopy">지난주 리스트 가져오기 ('+prev.length+'개)</button>':'')+'</div>'
+     +(dirty?'<p class="fb bad" role="status">✏️ 저장 안 됨 — 다 쓰면 「저장」을 꼭 눌러 주세요.</p>':'')+'<div class="acts"><button class="btn main" data-act="cksave">저장</button><button class="btn" data-act="ckrow">+ 줄 추가</button>'+(empty&&prev.length?'<button class="btn" data-act="ckcopy">지난주 리스트 가져오기 ('+prev.length+'개)</button>':'')+'</div>'
      +(S.ck.msg?'<p class="fb '+(/저장했/.test(S.ck.msg)?'ok':'bad')+'" role="status">'+esc(S.ck.msg)+'</p>':'')
      +(()=>{const it=ckItems(s,wk),dn=it.filter(y=>ckDone(s,wk,y.id)).length,miss=it.length-dn,cv=ckWk(s,wk),sug=!it.length?0:miss===0?1:miss===1?0.5:0;return '<div class="stweek"><b>이번 주 도장</b> <span class="meta">'+(it.length?'숙제 '+it.length+'개 중 '+dn+'개 체크 → '+(sug===1?'추천: 도장 1개':sug===0.5?'추천: 반 개':'추천: 도장 없음 (2개 이상 못 함)'):'숙제를 먼저 저장해 주세요')+'</span>'+(cv?'<div class="acts">'+stampHtml(ckUpTo(s,wk),cv===0.5)+'<span>'+(cv===1?'도장 1개를 찍었어요':'반 개를 찍었어요')+'</span><button class="btn" data-act="ckstamp" data-v="0">도장 취소</button></div>':(it.length?'<div class="acts"><button class="btn'+(sug===1?' main':'')+'" data-act="ckstamp" data-v="1">도장 1개 (다 했어요)</button><button class="btn'+(sug===0.5?' main':'')+'" data-act="ckstamp" data-v="0.5">반 개 (하나 못 했어요)</button></div>':''))+'</div>'})()+stampCard(s,true)+'<p class="meta">한 주 숙제를 모두 했으면 도장 1개, 하나를 못 했으면 반 개를 찍어 주세요. 학생 체크를 보고 추천 버튼이 노란색으로 표시돼요. '+esc(s.name)+' 학생이 숙제 제출 화면에서 보고, 한 숙제를 체크해요. 칸을 비우고 저장하면 그 숙제는 지워져요.</p>';
   }
@@ -2823,18 +2826,18 @@ function ckAct(a,v){
     if(a==='ckgift'){s.gift=((s.gift||[]).slice()).concat(new Date().toISOString());setDoc(doc(fdb,'users',s.uid),{gift:s.gift},{merge:true}).catch(()=>{if(S.ck)S.ck.msg='저장하지 못했어요. 인터넷 연결을 확인해 주세요.';render()});return true}
     const wk=ckWeek(Math.min(0,S.ckOff||0)),n=Number(v),val=(n===1||n===0.5)?{v:n,at:new Date().toISOString()}:null;
     s.stw=Object.assign({},s.stw||{});s.stw[wk]=val;
-    setDoc(doc(fdb,'users',s.uid),{stw:{[wk]:val}},{merge:true}).catch(()=>{if(S.ck)S.ck.msg='도장을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.';render()});
+    setDoc(doc(fdb,'users',s.uid),{stw:{[wk]:val}},{merge:true}).catch(e=>{if(S.ck)S.ck.msg='도장을 저장하지 못했어요. ('+((e&&e.code)||'오류')+')';render()});
     return true}
   if(a==='cksave'){
     const r=ckRoster().find(x=>x.name===S.ckSel);if(!r||!r.s||!S.ck)return true;const s=r.s,wk=ckWeek(Math.min(0,S.ckOff||0));
-    const items=S.ck.rows.filter(x=>x.t.trim()).map(x=>({id:x.id||('k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),t:x.t.trim()}));
+    ckBk.set(S.ck.key,{rows:S.ck.rows});const items=S.ck.rows.filter(x=>x.t.trim()).map(x=>({id:x.id||('k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),t:x.t.trim()}));
     s.chk=Object.assign({},s.chk||{});s.chk[wk]={items:items,at:new Date().toISOString()};
     S.ck.rows=items.map(x=>({id:x.id,t:x.t}));while(S.ck.rows.length<5)S.ck.rows.push({id:'',t:''});S.ck.msg='저장 중…';
-    setDoc(doc(fdb,'users',s.uid),{chk:{[wk]:{items:items,at:s.chk[wk].at}}},{merge:true}).then(()=>{S.ck.msg='저장했어요! '+s.name+' 학생 화면에 바로 보여요.';render()}).catch(()=>{S.ck.msg='저장하지 못했어요. 인터넷 연결을 확인해 주세요.';render()});
+    setDoc(doc(fdb,'users',s.uid),{chk:{[wk]:{items:items,at:s.chk[wk].at}}},{merge:true}).then(()=>{ckBk.del(S.ck.key);S.ck.msg='저장했어요! '+s.name+' 학생 화면에 바로 보여요.';render()}).catch(e=>{S.ck.msg='저장하지 못했어요. ('+((e&&e.code)||'오류')+') 이 화면을 캡처해서 보내 주세요.';render()});
     return true}
   return false;
 }
-document.addEventListener('input',e=>{const id=e.target.id||'';if(id.indexOf('cki')===0&&S.ck){const r=S.ck.rows[+id.slice(3)];if(r)r.t=e.target.value}});
+document.addEventListener('input',e=>{const id=e.target.id||'';if(id.indexOf('cki')===0&&S.ck){const r=S.ck.rows[+id.slice(3)];if(r)r.t=e.target.value;ckBk.set(S.ck.key,{rows:S.ck.rows})}});
 document.addEventListener('keydown',e=>{const id=(e.target&&e.target.id)||'';if(id.indexOf('cki')===0&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();const n=+id.slice(3)+1;if($('cki'+n))$('cki'+n).focus();else{act('ckrow',{});setTimeout(()=>{const x=$('cki'+n);if(x)x.focus()},0)}}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('hwold'))S.hwOld=e.target.open},true);
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.ck||!S.user||S.user.role!=='student')return;const p=el.dataset.ck.split('|'),wk=p[0],id=p[1],s=stu(S.user.id);if(!s)return;const v=el.checked?new Date().toISOString():'';s.chkd=Object.assign({},s.chkd||{});s.chkd[wk]=Object.assign({},s.chkd[wk]||{},{[id]:v});render();if(v){const t=document.createElement('div');t.className='cktoast';t.textContent='💛 '+ckCall(s.name)+', 꾸준함과 성실함을 응원해!';document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}setDoc(doc(fdb,'users',S.user.uid),{chkd:{[wk]:{[id]:v}}},{merge:true}).then(()=>{if(S.saveErr){S.saveErr=false;render()}}).catch(()=>{S.saveErr=true;render()})});
