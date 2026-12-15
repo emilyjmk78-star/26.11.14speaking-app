@@ -112,6 +112,17 @@ select,input[type="text"],input[type="search"],input[type="password"]{font:inher
 .cknav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .ckban{display:block;width:100%;text-align:left;border:2px solid var(--gold);background:var(--white,#fff);border-radius:14px;padding:12px 14px;font-weight:600}
 .hwold>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--muted)}
+.stamp{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:2.5px solid #d64545;border-radius:50%;color:#d64545;font-weight:900;font-size:10px;line-height:1.05;transform:rotate(-14deg);background:rgba(214,69,69,.06);flex:none;margin-left:8px;vertical-align:middle}
+.stamp i{font-style:normal;text-align:center}
+.stamp sup{position:absolute;right:-9px;top:-7px;transform:rotate(14deg);background:#d64545;color:#fff;border-radius:99px;font-size:10px;font-weight:800;padding:1px 5px;line-height:1.3}
+.stcard{border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:var(--white,#fff)}
+.stcard .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center}
+.stslots{display:grid;grid-template-columns:repeat(5,44px);gap:10px 14px;margin-top:10px;justify-content:start}
+.stslots .stamp{margin-left:0}
+.stempty{width:38px;height:38px;border:2px dashed var(--line);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.stbtn{border:1.5px solid #d64545;color:#d64545;background:transparent;border-radius:99px;padding:5px 10px;font-weight:700;font-size:13px;white-space:nowrap;min-width:84px}
+.stbtn.on{border:0;padding:0 8px 0 0;background:transparent}
+.stbtn0{min-width:84px}
 .ckadd{margin-top:10px}.ckadd .two{display:flex;gap:8px;margin-top:6px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
 .tabs button{border:0;background:transparent;padding:7px 13px;border-radius:99px;color:var(--muted);font-weight:600}
@@ -2740,6 +2751,14 @@ function ckWeek(off){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate
 const ckDt=iso=>{try{const d=new Date(iso);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}catch(e){return ''}};
 const ckItems=(s,wk)=>((s&&s.chk&&s.chk[wk]&&s.chk[wk].items)||[]).filter(x=>x&&String(x.t||'').trim());
 const ckDone=(s,wk,id)=>(s&&s.chkd&&s.chkd[wk]&&s.chkd[wk][id])||'';
+function ckStamps(s){const o=[];Object.keys((s&&s.stp)||{}).forEach(wk=>{const m=s.stp[wk]||{};Object.keys(m).forEach(id=>{if(m[id]&&m[id].at)o.push({wk:wk,id:id,at:m[id].at})})});return o.sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0)}
+function ckStampNo(s,wk,id){const L=ckStamps(s);const i=L.findIndex(x=>x.wk===wk&&x.id===id);return i+1}
+const ckGifts=s=>((s&&s.gift)||[]).length;
+const stampHtml=n=>'<span class="stamp" title="도장 '+n+'번째"><i>참<br>잘</i><sup>'+n+'</sup></span>';
+function stampCard(s,T){const N=ckStamps(s).length,g=ckGifts(s),cur=Math.max(0,N-10*g),ready=cur>=10;
+  return '<div class="stcard"><div class="row"><b>🏅 '+(T?esc(s.name)+' 도장':'내 도장')+' 모두 '+N+'개</b><span class="meta">'+(g?'🎁 상 '+g+'번 받음 · ':'')+(ready?'<b style="color:#d64545">10개 모았어요! 상 받을 차례 🎉</b>':'다음 상까지 '+(10-cur)+'개')+'</span></div>'
+   +'<div class="stslots">'+Array.from({length:10},(_,i)=>i<Math.min(cur,10)?stampHtml(10*g+i+1):'<span class="stempty">'+(i+1)+'</span>').join('')+'</div>'
+   +(T&&ready?'<div class="acts"><button class="btn main" data-act="ckgift">🎁 상 줬어요 (새 도장판 시작)</button></div>':'')+'</div>'}
 function ckRoster(){
   const names=CK_NAMES.slice();
   DB.students.forEach(s=>{if(s.chkName&&!names.some(n=>ckN(n)===ckN(s.chkName)))names.push(s.chkName)});
@@ -2753,14 +2772,14 @@ function ckStudent(s){
   const it=ckItems(s,wk),dn=it.filter(x=>ckDone(s,wk,x.id)).length;
   return '<div class="authbox ckbox"><h2>📋 이번 주 숙제 <span class="meta">'+md(wk)+' (화) 선생님이 낸 숙제</span></h2>'
    +'<p class="meta">숙제를 하나 끝낼 때마다 체크하세요. 선생님도 바로 볼 수 있어요.</p>'
-   +'<ol class="ckl">'+it.map(x=>{const d=ckDone(s,wk,x.id);return '<li class="'+(d?'on':'')+'"><label><input type="checkbox" data-ck="'+wk+'|'+esc(x.id)+'"'+(d?' checked':'')+'><span>'+esc(x.t)+'</span></label>'+(d?'<span class="meta">✓ '+ckDt(d)+'</span>':'')+'</li>'}).join('')+'</ol>'
-   +'<p class="ckcnt">'+(dn===it.length?'🎉 다 했어요! ('+dn+'/'+it.length+')':it.length+'개 중 <b>'+dn+'개</b> 완료')+'</p></div>';
+   +'<ol class="ckl">'+it.map(x=>{const d=ckDone(s,wk,x.id);return '<li class="'+(d?'on':'')+'"><label><input type="checkbox" data-ck="'+wk+'|'+esc(x.id)+'"'+(d?' checked':'')+'><span>'+esc(x.t)+'</span></label>'+(d?'<span class="meta">✓ '+ckDt(d)+'</span>':'')+(ckStampNo(s,wk,x.id)?stampHtml(ckStampNo(s,wk,x.id)):'')+'</li>'}).join('')+'</ol>'
+   +'<p class="ckcnt">'+(dn===it.length?'🎉 다 했어요! ('+dn+'/'+it.length+')':it.length+'개 중 <b>'+dn+'개</b> 완료')+'</p>'+stampCard(s,false)+'<p class="meta">선생님이 숙제를 확인하면 도장을 찍어 줘요. 도장 10개를 모으면 상을 받아요!</p></div>';
 }
 function ckTeacher(){
   const R=ckRoster(),off=Math.min(0,S.ckOff||0),wk=ckWeek(off);
   if(!S.ckSel||!R.some(r=>r.name===S.ckSel))S.ckSel=R[0].name;
   const r=R.find(x=>x.name===S.ckSel),s=r.s;
-  const chips='<div class="tabs">'+R.map(x=>{const it=ckItems(x.s,wk),dn=it.filter(y=>ckDone(x.s,wk,y.id)).length;return '<button data-act="ckpick" data-v="'+esc(x.name)+'" aria-selected="'+(x.name===S.ckSel)+'">'+esc(x.name)+' <span class="meta">'+(!x.s?'(미가입)':it.length?dn+'/'+it.length:'-')+'</span></button>'}).join('')+'</div>';
+  const chips='<div class="tabs">'+R.map(x=>{const it=ckItems(x.s,wk),dn=it.filter(y=>ckDone(x.s,wk,y.id)).length;return '<button data-act="ckpick" data-v="'+esc(x.name)+'" aria-selected="'+(x.name===S.ckSel)+'">'+esc(x.name)+' <span class="meta">'+(!x.s?'(미가입)':(it.length?dn+'/'+it.length:'-')+' · 🏅'+ckStamps(x.s).length)+'</span></button>'}).join('')+'</div>';
   const nav='<div class="cknav"><button class="btn" data-act="ckweek" data-v="-1">◀ 지난주</button><b>'+md(wk)+' (화) 주'+(off===0?' · 이번 주':'')+'</b>'+(off<0?'<button class="btn" data-act="ckweek" data-v="1">다음주 ▶</button>':'<span></span>')+'</div>';
   let body;
   if(!s){
@@ -2771,10 +2790,10 @@ function ckTeacher(){
     const key=s.uid+'|'+wk;
     if(!S.ck||S.ck.key!==key){const it=ckItems(s,wk);S.ck={key:key,rows:it.map(x=>({id:x.id,t:x.t})),msg:''};while(S.ck.rows.length<5)S.ck.rows.push({id:'',t:''})}
     const pw=ckWeek(off-1),prev=ckItems(s,pw),empty=!S.ck.rows.some(x=>x.t.trim());
-    body='<ol class="ckl ckedit">'+S.ck.rows.map((x,i)=>{const d=x.id?ckDone(s,wk,x.id):'';return '<li><b class="ckno">'+(i+1)+'.</b><input type="text" id="cki'+i+'" value="'+esc(x.t)+'" placeholder="숙제 '+(i+1)+'" autocomplete="off"><span class="ckst '+(d?'ok':'')+'">'+(d?'✅ '+ckDt(d):x.id?'⬜ 아직':'')+'</span></li>'}).join('')+'</ol>'
+    body='<ol class="ckl ckedit">'+S.ck.rows.map((x,i)=>{const d=x.id?ckDone(s,wk,x.id):'';return '<li><b class="ckno">'+(i+1)+'.</b><input type="text" id="cki'+i+'" value="'+esc(x.t)+'" placeholder="숙제 '+(i+1)+'" autocomplete="off"><span class="ckst '+(d?'ok':'')+'">'+(d?'✅ '+ckDt(d):x.id?'⬜ 아직':'')+'</span>'+(x.id?(ckStampNo(s,wk,x.id)?'<button class="stbtn on" data-act="ckstamp" data-v="'+i+'" title="누르면 도장 취소">'+stampHtml(ckStampNo(s,wk,x.id))+'</button>':'<button class="stbtn" data-act="ckstamp" data-v="'+i+'">도장 찍기</button>'):'<span class="stbtn0"></span>')+'</li>'}).join('')+'</ol>'
      +'<div class="acts"><button class="btn main" data-act="cksave">저장</button><button class="btn" data-act="ckrow">+ 줄 추가</button>'+(empty&&prev.length?'<button class="btn" data-act="ckcopy">지난주 리스트 가져오기 ('+prev.length+'개)</button>':'')+'</div>'
      +(S.ck.msg?'<p class="fb '+(/저장했/.test(S.ck.msg)?'ok':'bad')+'" role="status">'+esc(S.ck.msg)+'</p>':'')
-     +'<p class="meta">'+esc(s.name)+' 학생이 숙제 제출 화면에서 보고, 한 숙제를 체크해요. 칸을 비우고 저장하면 그 숙제는 지워져요.</p>';
+     +stampCard(s,true)+'<p class="meta">학생이 체크한 숙제를 확인하고 「도장 찍기」를 눌러 주세요. 잘못 찍었으면 도장을 한 번 더 누르면 취소돼요. '+esc(s.name)+' 학생이 숙제 제출 화면에서 보고, 한 숙제를 체크해요. 칸을 비우고 저장하면 그 숙제는 지워져요.</p>';
   }
   const others=DB.students.filter(x=>!R.some(y=>y.s&&y.s.uid===x.uid));
   const add=others.length?'<details class="ckadd"><summary>+ 다른 학생 추가</summary><div class="two"><select id="ckaddsel">'+others.map(x=>'<option value="'+x.uid+'">'+esc(x.name)+'</option>').join('')+'</select><button class="btn" data-act="ckadd">추가</button></div></details>':'';
@@ -2786,6 +2805,14 @@ function ckAct(a,v){
   if(a==='ckrow'){if(S.ck)S.ck.rows.push({id:'',t:''});return true}
   if(a==='ckcopy'){const r=ckRoster().find(x=>x.name===S.ckSel);if(r&&r.s&&S.ck){S.ck.rows=ckItems(r.s,ckWeek(Math.min(0,S.ckOff||0)-1)).map(x=>({id:'',t:x.t}));while(S.ck.rows.length<5)S.ck.rows.push({id:'',t:''});S.ck.msg='지난주 리스트를 가져왔어요. 고친 뒤 저장을 눌러 주세요.'}return true}
   if(a==='cklink'||a==='ckadd'){const el=$(a==='cklink'?'cklink':'ckaddsel');if(!el)return true;const s=DB.students.find(x=>x.uid===el.value);if(!s)return true;const nm=a==='cklink'?S.ckSel:s.name;s.chkName=nm;S.ckSel=nm;setDoc(doc(fdb,'users',s.uid),{chkName:nm},{merge:true}).catch(()=>{});return true}
+  if(a==='ckstamp'||a==='ckgift'){
+    const r=ckRoster().find(x=>x.name===S.ckSel);if(!r||!r.s)return true;const s=r.s;
+    if(a==='ckgift'){s.gift=((s.gift||[]).slice()).concat(new Date().toISOString());setDoc(doc(fdb,'users',s.uid),{gift:s.gift},{merge:true}).catch(()=>{if(S.ck)S.ck.msg='저장하지 못했어요. 인터넷 연결을 확인해 주세요.';render()});return true}
+    const wk=ckWeek(Math.min(0,S.ckOff||0)),row=S.ck&&S.ck.rows[+v];if(!row||!row.id)return true;
+    const on=ckStampNo(s,wk,row.id),val=on?null:{at:new Date().toISOString()};
+    s.stp=Object.assign({},s.stp||{});s.stp[wk]=Object.assign({},s.stp[wk]||{},{[row.id]:val});
+    setDoc(doc(fdb,'users',s.uid),{stp:{[wk]:{[row.id]:val}}},{merge:true}).catch(()=>{S.ck.msg='도장을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.';render()});
+    return true}
   if(a==='cksave'){
     const r=ckRoster().find(x=>x.name===S.ckSel);if(!r||!r.s||!S.ck)return true;const s=r.s,wk=ckWeek(Math.min(0,S.ckOff||0));
     const items=S.ck.rows.filter(x=>x.t.trim()).map(x=>({id:x.id||('k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),t:x.t.trim()}));
