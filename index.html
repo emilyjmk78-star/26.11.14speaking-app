@@ -102,7 +102,7 @@ select,input[type="text"],input[type="search"],input[type="password"]{font:inher
 .ckl li{padding:6px 4px;border-bottom:1px dashed var(--line)}
 .ckl label{display:inline-flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:17px}
 .ckl input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);flex:none;margin-top:2px}
-.ckl li.on span:not(.meta){text-decoration:line-through;color:var(--muted)}
+.ckl li.on label>span{text-decoration:line-through;color:var(--muted)}
 .ckl li .meta{margin-left:10px}
 .ckedit{padding-left:0;list-style:none}.ckno{min-width:22px;text-align:right}
 .ckedit li{display:flex;gap:10px;align-items:center;border:0;padding:2px 0}
@@ -117,12 +117,21 @@ select,input[type="text"],input[type="search"],input[type="password"]{font:inher
 .stamp sup{position:absolute;right:-9px;top:-7px;transform:rotate(14deg);background:#d64545;color:#fff;border-radius:99px;font-size:10px;font-weight:800;padding:1px 5px;line-height:1.3}
 .stcard{border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:var(--white,#fff)}
 .stcard .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center}
-.stslots{display:grid;grid-template-columns:repeat(5,44px);gap:10px 14px;margin-top:10px;justify-content:start}
+.stslots{display:grid;grid-template-columns:repeat(5,44px);gap:12px 14px;margin-top:6px;padding:8px 16px 2px 0;justify-content:start}
 .stslots .stamp{margin-left:0}
 .stempty{width:38px;height:38px;border:2px dashed var(--line);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
 .stbtn{border:1.5px solid #d64545;color:#d64545;background:transparent;border-radius:99px;padding:5px 10px;font-weight:700;font-size:13px;white-space:nowrap;min-width:84px}
 .stbtn.on{border:0;padding:0 8px 0 0;background:transparent}
 .stbtn0{min-width:84px}
+.stamp.half{clip-path:inset(0 0 0 0);border-style:dashed;opacity:.9}
+.stamp.half i{font-size:12px}
+.cksin{font-size:13px;color:#2f8a4a;font-weight:700;margin-left:10px}
+.ckcheer{font-weight:800;color:#b5651d;font-size:17px;margin:8px 0 0}
+.ckgot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.stweek{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+.stweek .acts{align-items:center}
+.cktoast{position:fixed;top:90px;left:50%;transform:translateX(-50%);background:#b5651d;color:#fff;font-weight:800;font-size:18px;padding:12px 22px;border-radius:30px;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.2);text-align:center;max-width:calc(100vw - 32px);animation:ckt 2.6s ease-out forwards}
+@keyframes ckt{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 .ckadd{margin-top:10px}.ckadd .two{display:flex;gap:8px;margin-top:6px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
 .tabs button{border:0;background:transparent;padding:7px 13px;border-radius:99px;color:var(--muted);font-weight:600}
@@ -2751,13 +2760,17 @@ function ckWeek(off){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate
 const ckDt=iso=>{try{const d=new Date(iso);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}catch(e){return ''}};
 const ckItems=(s,wk)=>((s&&s.chk&&s.chk[wk]&&s.chk[wk].items)||[]).filter(x=>x&&String(x.t||'').trim());
 const ckDone=(s,wk,id)=>(s&&s.chkd&&s.chkd[wk]&&s.chkd[wk][id])||'';
-function ckStamps(s){const o=[];Object.keys((s&&s.stp)||{}).forEach(wk=>{const m=s.stp[wk]||{};Object.keys(m).forEach(id=>{if(m[id]&&m[id].at)o.push({wk:wk,id:id,at:m[id].at})})});return o.sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0)}
-function ckStampNo(s,wk,id){const L=ckStamps(s);const i=L.findIndex(x=>x.wk===wk&&x.id===id);return i+1}
+function ckStamps(s){const o=[];Object.keys((s&&s.stw)||{}).sort().forEach(wk=>{const m=s.stw[wk];if(m&&m.v)o.push({wk:wk,v:m.v,at:m.at})});return o}
+const ckTotal=s=>ckStamps(s).reduce((a,x)=>a+x.v,0);
+function ckUpTo(s,wk){return ckStamps(s).filter(x=>x.wk<=wk).reduce((a,x)=>a+x.v,0)}
+const ckWk=(s,wk)=>(s&&s.stw&&s.stw[wk]&&s.stw[wk].v)||0;
 const ckGifts=s=>((s&&s.gift)||[]).length;
-const stampHtml=n=>'<span class="stamp" title="도장 '+n+'번째"><i>참<br>잘</i><sup>'+n+'</sup></span>';
-function stampCard(s,T){const N=ckStamps(s).length,g=ckGifts(s),cur=Math.max(0,N-10*g),ready=cur>=10;
-  return '<div class="stcard"><div class="row"><b>🏅 '+(T?esc(s.name)+' 도장':'내 도장')+' 모두 '+N+'개</b><span class="meta">'+(g?'🎁 상 '+g+'번 받음 · ':'')+(ready?'<b style="color:#d64545">10개 모았어요! 상 받을 차례 🎉</b>':'다음 상까지 '+(10-cur)+'개')+'</span></div>'
-   +'<div class="stslots">'+Array.from({length:10},(_,i)=>i<Math.min(cur,10)?stampHtml(10*g+i+1):'<span class="stempty">'+(i+1)+'</span>').join('')+'</div>'
+const fmtN=n=>Number.isInteger(n)?String(n):String(Math.floor(n))+'.5';
+const stampHtml=(n,half)=>'<span class="stamp'+(half?' half':'')+'" title="'+(half?'도장 반 개':'도장 1개')+' · 모두 '+fmtN(n)+'개"><i>'+(half?'반':'참<br>잘')+'</i><sup>'+fmtN(n)+'</sup></span>';
+function ckCall(nm){nm=String(nm||'').trim();const g=nm.length===3?nm.slice(1):nm,c=g.charCodeAt(g.length-1);if(c>=0xAC00&&c<=0xD7A3)return g+(((c-0xAC00)%28)?'아':'야');return nm}
+function stampCard(s,T){const N=ckTotal(s),g=ckGifts(s),cur=Math.max(0,N-10*g),ready=cur>=10;
+  return '<div class="stcard"><div class="row"><b>🏅 '+(T?esc(s.name)+' 도장':'내 도장')+' 모두 '+fmtN(N)+'개</b><span class="meta">'+(g?'🎁 상 '+g+'번 받음 · ':'')+(ready?'<b style="color:#d64545">10개 모았어요! 상 받을 차례 🎉</b>':'다음 상까지 '+fmtN(10-cur)+'개')+'</span></div>'
+   +'<div class="stslots">'+Array.from({length:10},(_,i)=>cur>=i+1?stampHtml(10*g+i+1):cur>=i+0.5?stampHtml(10*g+i+0.5,true):'<span class="stempty">'+(i+1)+'</span>').join('')+'</div>'
    +(T&&ready?'<div class="acts"><button class="btn main" data-act="ckgift">🎁 상 줬어요 (새 도장판 시작)</button></div>':'')+'</div>'}
 function ckRoster(){
   const names=CK_NAMES.slice();
@@ -2772,14 +2785,14 @@ function ckStudent(s){
   const it=ckItems(s,wk),dn=it.filter(x=>ckDone(s,wk,x.id)).length;
   return '<div class="authbox ckbox"><h2>📋 이번 주 숙제 <span class="meta">'+md(wk)+' (화) 선생님이 낸 숙제</span></h2>'
    +'<p class="meta">숙제를 하나 끝낼 때마다 체크하세요. 선생님도 바로 볼 수 있어요.</p>'
-   +'<ol class="ckl">'+it.map(x=>{const d=ckDone(s,wk,x.id);return '<li class="'+(d?'on':'')+'"><label><input type="checkbox" data-ck="'+wk+'|'+esc(x.id)+'"'+(d?' checked':'')+'><span>'+esc(x.t)+'</span></label>'+(d?'<span class="meta">✓ '+ckDt(d)+'</span>':'')+(ckStampNo(s,wk,x.id)?stampHtml(ckStampNo(s,wk,x.id)):'')+'</li>'}).join('')+'</ol>'
-   +'<p class="ckcnt">'+(dn===it.length?'🎉 다 했어요! ('+dn+'/'+it.length+')':it.length+'개 중 <b>'+dn+'개</b> 완료')+'</p>'+stampCard(s,false)+'<p class="meta">선생님이 숙제를 확인하면 도장을 찍어 줘요. 도장 10개를 모으면 상을 받아요!</p></div>';
+   +'<ol class="ckl">'+it.map(x=>{const d=ckDone(s,wk,x.id);return '<li class="'+(d?'on':'')+'"><label><input type="checkbox" data-ck="'+wk+'|'+esc(x.id)+'"'+(d?' checked':'')+'><span>'+esc(x.t)+'</span></label>'+(d?'<span class="cksin">✨ 성실함이 또 쌓였네! <span class="meta">'+ckDt(d)+'</span></span>':'')+'</li>'}).join('')+'</ol>'
+   +'<p class="ckcnt">'+(dn===it.length?'🎉 다 했어요! ('+dn+'/'+it.length+')':it.length+'개 중 <b>'+dn+'개</b> 완료')+'</p>'+(dn?'<p class="ckcheer">💛 '+esc(ckCall(s.name))+', 꾸준함과 성실함을 응원해!</p>':'')+(ckWk(s,wk)?'<p class="ckgot">이번 주 도장 '+stampHtml(ckUpTo(s,wk),ckWk(s,wk)===0.5)+' '+(ckWk(s,wk)===1?'숙제를 모두 해서 도장 1개!':'숙제 하나를 못 해서 도장 반 개')+'</p>':'')+stampCard(s,false)+'<p class="meta">한 주 숙제를 모두 하면 도장 1개, 하나를 못 하면 반 개를 받아요. 도장 10개를 모으면 상을 받아요!</p></div>';
 }
 function ckTeacher(){
   const R=ckRoster(),off=Math.min(0,S.ckOff||0),wk=ckWeek(off);
   if(!S.ckSel||!R.some(r=>r.name===S.ckSel))S.ckSel=R[0].name;
   const r=R.find(x=>x.name===S.ckSel),s=r.s;
-  const chips='<div class="tabs">'+R.map(x=>{const it=ckItems(x.s,wk),dn=it.filter(y=>ckDone(x.s,wk,y.id)).length;return '<button data-act="ckpick" data-v="'+esc(x.name)+'" aria-selected="'+(x.name===S.ckSel)+'">'+esc(x.name)+' <span class="meta">'+(!x.s?'(미가입)':(it.length?dn+'/'+it.length:'-')+' · 🏅'+ckStamps(x.s).length)+'</span></button>'}).join('')+'</div>';
+  const chips='<div class="tabs">'+R.map(x=>{const it=ckItems(x.s,wk),dn=it.filter(y=>ckDone(x.s,wk,y.id)).length;return '<button data-act="ckpick" data-v="'+esc(x.name)+'" aria-selected="'+(x.name===S.ckSel)+'">'+esc(x.name)+' <span class="meta">'+(!x.s?'(미가입)':(it.length?dn+'/'+it.length:'-')+' · 🏅'+fmtN(ckTotal(x.s)))+'</span></button>'}).join('')+'</div>';
   const nav='<div class="cknav"><button class="btn" data-act="ckweek" data-v="-1">◀ 지난주</button><b>'+md(wk)+' (화) 주'+(off===0?' · 이번 주':'')+'</b>'+(off<0?'<button class="btn" data-act="ckweek" data-v="1">다음주 ▶</button>':'<span></span>')+'</div>';
   let body;
   if(!s){
@@ -2790,10 +2803,10 @@ function ckTeacher(){
     const key=s.uid+'|'+wk;
     if(!S.ck||S.ck.key!==key){const it=ckItems(s,wk);S.ck={key:key,rows:it.map(x=>({id:x.id,t:x.t})),msg:''};while(S.ck.rows.length<5)S.ck.rows.push({id:'',t:''})}
     const pw=ckWeek(off-1),prev=ckItems(s,pw),empty=!S.ck.rows.some(x=>x.t.trim());
-    body='<ol class="ckl ckedit">'+S.ck.rows.map((x,i)=>{const d=x.id?ckDone(s,wk,x.id):'';return '<li><b class="ckno">'+(i+1)+'.</b><input type="text" id="cki'+i+'" value="'+esc(x.t)+'" placeholder="숙제 '+(i+1)+'" autocomplete="off"><span class="ckst '+(d?'ok':'')+'">'+(d?'✅ '+ckDt(d):x.id?'⬜ 아직':'')+'</span>'+(x.id?(ckStampNo(s,wk,x.id)?'<button class="stbtn on" data-act="ckstamp" data-v="'+i+'" title="누르면 도장 취소">'+stampHtml(ckStampNo(s,wk,x.id))+'</button>':'<button class="stbtn" data-act="ckstamp" data-v="'+i+'">도장 찍기</button>'):'<span class="stbtn0"></span>')+'</li>'}).join('')+'</ol>'
+    body='<ol class="ckl ckedit">'+S.ck.rows.map((x,i)=>{const d=x.id?ckDone(s,wk,x.id):'';return '<li><b class="ckno">'+(i+1)+'.</b><input type="text" id="cki'+i+'" value="'+esc(x.t)+'" placeholder="숙제 '+(i+1)+'" autocomplete="off"><span class="ckst '+(d?'ok':'')+'">'+(d?'✅ '+ckDt(d):x.id?'⬜ 아직':'')+'</span></li>'}).join('')+'</ol>'
      +'<div class="acts"><button class="btn main" data-act="cksave">저장</button><button class="btn" data-act="ckrow">+ 줄 추가</button>'+(empty&&prev.length?'<button class="btn" data-act="ckcopy">지난주 리스트 가져오기 ('+prev.length+'개)</button>':'')+'</div>'
      +(S.ck.msg?'<p class="fb '+(/저장했/.test(S.ck.msg)?'ok':'bad')+'" role="status">'+esc(S.ck.msg)+'</p>':'')
-     +stampCard(s,true)+'<p class="meta">학생이 체크한 숙제를 확인하고 「도장 찍기」를 눌러 주세요. 잘못 찍었으면 도장을 한 번 더 누르면 취소돼요. '+esc(s.name)+' 학생이 숙제 제출 화면에서 보고, 한 숙제를 체크해요. 칸을 비우고 저장하면 그 숙제는 지워져요.</p>';
+     +(()=>{const it=ckItems(s,wk),dn=it.filter(y=>ckDone(s,wk,y.id)).length,miss=it.length-dn,cv=ckWk(s,wk),sug=!it.length?0:miss===0?1:miss===1?0.5:0;return '<div class="stweek"><b>이번 주 도장</b> <span class="meta">'+(it.length?'숙제 '+it.length+'개 중 '+dn+'개 체크 → '+(sug===1?'추천: 도장 1개':sug===0.5?'추천: 반 개':'추천: 도장 없음 (2개 이상 못 함)'):'숙제를 먼저 저장해 주세요')+'</span>'+(cv?'<div class="acts">'+stampHtml(ckUpTo(s,wk),cv===0.5)+'<span>'+(cv===1?'도장 1개를 찍었어요':'반 개를 찍었어요')+'</span><button class="btn" data-act="ckstamp" data-v="0">도장 취소</button></div>':(it.length?'<div class="acts"><button class="btn'+(sug===1?' main':'')+'" data-act="ckstamp" data-v="1">도장 1개 (다 했어요)</button><button class="btn'+(sug===0.5?' main':'')+'" data-act="ckstamp" data-v="0.5">반 개 (하나 못 했어요)</button></div>':''))+'</div>'})()+stampCard(s,true)+'<p class="meta">한 주 숙제를 모두 했으면 도장 1개, 하나를 못 했으면 반 개를 찍어 주세요. 학생 체크를 보고 추천 버튼이 노란색으로 표시돼요. '+esc(s.name)+' 학생이 숙제 제출 화면에서 보고, 한 숙제를 체크해요. 칸을 비우고 저장하면 그 숙제는 지워져요.</p>';
   }
   const others=DB.students.filter(x=>!R.some(y=>y.s&&y.s.uid===x.uid));
   const add=others.length?'<details class="ckadd"><summary>+ 다른 학생 추가</summary><div class="two"><select id="ckaddsel">'+others.map(x=>'<option value="'+x.uid+'">'+esc(x.name)+'</option>').join('')+'</select><button class="btn" data-act="ckadd">추가</button></div></details>':'';
@@ -2808,10 +2821,9 @@ function ckAct(a,v){
   if(a==='ckstamp'||a==='ckgift'){
     const r=ckRoster().find(x=>x.name===S.ckSel);if(!r||!r.s)return true;const s=r.s;
     if(a==='ckgift'){s.gift=((s.gift||[]).slice()).concat(new Date().toISOString());setDoc(doc(fdb,'users',s.uid),{gift:s.gift},{merge:true}).catch(()=>{if(S.ck)S.ck.msg='저장하지 못했어요. 인터넷 연결을 확인해 주세요.';render()});return true}
-    const wk=ckWeek(Math.min(0,S.ckOff||0)),row=S.ck&&S.ck.rows[+v];if(!row||!row.id)return true;
-    const on=ckStampNo(s,wk,row.id),val=on?null:{at:new Date().toISOString()};
-    s.stp=Object.assign({},s.stp||{});s.stp[wk]=Object.assign({},s.stp[wk]||{},{[row.id]:val});
-    setDoc(doc(fdb,'users',s.uid),{stp:{[wk]:{[row.id]:val}}},{merge:true}).catch(()=>{S.ck.msg='도장을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.';render()});
+    const wk=ckWeek(Math.min(0,S.ckOff||0)),n=Number(v),val=(n===1||n===0.5)?{v:n,at:new Date().toISOString()}:null;
+    s.stw=Object.assign({},s.stw||{});s.stw[wk]=val;
+    setDoc(doc(fdb,'users',s.uid),{stw:{[wk]:val}},{merge:true}).catch(()=>{if(S.ck)S.ck.msg='도장을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.';render()});
     return true}
   if(a==='cksave'){
     const r=ckRoster().find(x=>x.name===S.ckSel);if(!r||!r.s||!S.ck)return true;const s=r.s,wk=ckWeek(Math.min(0,S.ckOff||0));
@@ -2825,7 +2837,7 @@ function ckAct(a,v){
 document.addEventListener('input',e=>{const id=e.target.id||'';if(id.indexOf('cki')===0&&S.ck){const r=S.ck.rows[+id.slice(3)];if(r)r.t=e.target.value}});
 document.addEventListener('keydown',e=>{const id=(e.target&&e.target.id)||'';if(id.indexOf('cki')===0&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();const n=+id.slice(3)+1;if($('cki'+n))$('cki'+n).focus();else{act('ckrow',{});setTimeout(()=>{const x=$('cki'+n);if(x)x.focus()},0)}}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('hwold'))S.hwOld=e.target.open},true);
-document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.ck||!S.user||S.user.role!=='student')return;const p=el.dataset.ck.split('|'),wk=p[0],id=p[1],s=stu(S.user.id);if(!s)return;const v=el.checked?new Date().toISOString():'';s.chkd=Object.assign({},s.chkd||{});s.chkd[wk]=Object.assign({},s.chkd[wk]||{},{[id]:v});render();setDoc(doc(fdb,'users',S.user.uid),{chkd:{[wk]:{[id]:v}}},{merge:true}).then(()=>{if(S.saveErr){S.saveErr=false;render()}}).catch(()=>{S.saveErr=true;render()})});
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.ck||!S.user||S.user.role!=='student')return;const p=el.dataset.ck.split('|'),wk=p[0],id=p[1],s=stu(S.user.id);if(!s)return;const v=el.checked?new Date().toISOString():'';s.chkd=Object.assign({},s.chkd||{});s.chkd[wk]=Object.assign({},s.chkd[wk]||{},{[id]:v});render();if(v){const t=document.createElement('div');t.className='cktoast';t.textContent='💛 '+ckCall(s.name)+', 꾸준함과 성실함을 응원해!';document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}setDoc(doc(fdb,'users',S.user.uid),{chkd:{[wk]:{[id]:v}}},{merge:true}).then(()=>{if(S.saveErr){S.saveErr=false;render()}}).catch(()=>{S.saveErr=true;render()})});
 function hwTeacher(){
   if(S.hwOpen){const h=HW.find(x=>x.id===S.hwOpen);if(h)return dataWarn()+hwTeacherDetail(h);S.hwOpen=null}
   const SPK=S.sec==='spk',f=S.f,pick=f.tmode==='pick',fo=SPK?'gen':(f.folder||'gen');
