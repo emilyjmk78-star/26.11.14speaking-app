@@ -111,6 +111,7 @@ select,input[type="text"],input[type="search"],input[type="password"]{font:inher
 .ckcnt{font-weight:700;margin:4px 0 0}
 .cknav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .ckban{display:block;width:100%;text-align:left;border:2px solid var(--gold);background:var(--white,#fff);border-radius:14px;padding:12px 14px;font-weight:600}
+.hwold>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--muted)}
 .ckadd{margin-top:10px}.ckadd .two{display:flex;gap:8px;margin-top:6px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
 .tabs button{border:0;background:transparent;padding:7px 13px;border-radius:99px;color:var(--muted);font-weight:600}
@@ -2796,6 +2797,7 @@ function ckAct(a,v){
 }
 document.addEventListener('input',e=>{const id=e.target.id||'';if(id.indexOf('cki')===0&&S.ck){const r=S.ck.rows[+id.slice(3)];if(r)r.t=e.target.value}});
 document.addEventListener('keydown',e=>{const id=(e.target&&e.target.id)||'';if(id.indexOf('cki')===0&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();const n=+id.slice(3)+1;if($('cki'+n))$('cki'+n).focus();else{act('ckrow',{});setTimeout(()=>{const x=$('cki'+n);if(x)x.focus()},0)}}});
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('hwold'))S.hwOld=e.target.open},true);
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.ck||!S.user||S.user.role!=='student')return;const p=el.dataset.ck.split('|'),wk=p[0],id=p[1],s=stu(S.user.id);if(!s)return;const v=el.checked?new Date().toISOString():'';s.chkd=Object.assign({},s.chkd||{});s.chkd[wk]=Object.assign({},s.chkd[wk]||{},{[id]:v});render();setDoc(doc(fdb,'users',S.user.uid),{chkd:{[wk]:{[id]:v}}},{merge:true}).then(()=>{if(S.saveErr){S.saveErr=false;render()}}).catch(()=>{S.saveErr=true;render()})});
 function hwTeacher(){
   if(S.hwOpen){const h=HW.find(x=>x.id===S.hwOpen);if(h)return dataWarn()+hwTeacherDetail(h);S.hwOpen=null}
@@ -2824,7 +2826,7 @@ function hwTeacher(){
   const rows=list.length?'<h2>'+(SPK?'올린 스피킹 숙제':'올린 숙제')+'</h2><div class="units">'+list.map(h=>{
     const ts=DB.students.filter(s=>forMe(h,s.uid)),done=ts.filter(s=>subOf(h.id,s.uid)).length,wait=SUBS.filter(x=>!x.own&&(x.base||x.hw)===h.id&&!FB[x.id]&&String(x.at).slice(0,10)>=FB_START).length;
     return '<button class="unit" data-act="hwopen" data-v="'+h.id+'"><div class="row"><b>'+hwIcon(h)+esc(h.title)+'</b><span class="pill '+(done===ts.length&&ts.length?'p-ok':'p-lr')+'">제출 '+done+'/'+ts.length+'</span></div><div class="meta">'+hwWin(h)+' · '+(h.target==='all'?'전체 학생':ts.length+'명')+(wait?' · <b>확인 대기 '+wait+'</b>':'')+'</div></button>'}).join('')+'</div>':'<p class="meta">아직 올린 숙제가 없어요.</p>';
-  return dataWarn()+(SPK?'':ckTeacher())+inbox+(SPK?'':ownTeacher())+form+rows;
+  return dataWarn()+(SPK?'':ckTeacher())+inbox+(SPK?'':ownTeacher())+form+(SPK||!list.length?rows:'<details class="hwold"'+(S.hwOld?' open':'')+'><summary>📂 지난 숙제 보기 (올린 숙제 '+list.length+'개)</summary>'+rows+'</details>');
 }
 function daysText(s){const d=(s.days||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7));return d.length?d.map(x=>DAYN[x]).join('·'):''}
 function photoSlotBox(s){
