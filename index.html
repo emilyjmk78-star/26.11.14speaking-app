@@ -2753,7 +2753,7 @@ function ownTeacher(){
 
 /* ---------- 숙제 (원장) ---------- */
 /* ---------- 주간 숙제 체크리스트 (매주 화요일) ---------- */
-const CK_NAMES=['이상은','김강유','이준영','김소율','유필립'];
+const CK_NAMES=['이상은','김강유','이준영','김소율','유필립','이예준'];
 const ckN=x=>String(x||'').replace(/\s/g,'');
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function ckWeek(off){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+5)%7)+7*(off||0));return ymd(d)}
@@ -2965,7 +2965,11 @@ function reportData(s,month){
   const sps=SUBS.filter(x=>x.uid===s.uid&&x.speak&&String(x.at).slice(0,7)===month).map(x=>x.speak);
   const spk={n:sps.length,turns:sps.reduce((a,x)=>a+(x.totalTurns||0),0),wu:sps.reduce((a,x)=>a+(x.wordsUsed||0),0),wt:sps.reduce((a,x)=>a+(x.wordsTotal||0),0),corr:sps.reduce((a,x)=>a+(x.corrections||[]).length,0)};
   const gr=grReport(s,month);
-  return{gr,spk,tests:tests.length,mc:mc.length,sa:sa.length,rt:rt.length,mcAvg:avg(mc),saAvg:avg(sa),rtAvg:avg(rt),top,hw:hws.length,on,late,miss,
+  const wks=Object.keys(s.chk||{}).filter(k=>k.slice(0,7)===month&&ckItems(s,k).length).sort();
+  const ck={w:wks.length,it:wks.reduce((a,k)=>a+ckItems(s,k).length,0),dn:wks.reduce((a,k)=>a+ckItems(s,k).filter(x=>ckDone(s,k,x.id)).length,0),
+    st:ckStamps(s).filter(x=>x.wk.slice(0,7)===month).reduce((a,x)=>a+x.v,0),full:ckStamps(s).filter(x=>x.wk.slice(0,7)===month&&x.v===1).length,half:ckStamps(s).filter(x=>x.wk.slice(0,7)===month&&x.v===0.5).length,
+    tot:ckTotal(s),g:ckGifts(s),gm:((s.gift||[]).filter(x=>String(x).slice(0,7)===month)).length};
+  return{ck,gr,spk,tests:tests.length,mc:mc.length,sa:sa.length,rt:rt.length,mcAvg:avg(mc),saAvg:avg(sa),rtAvg:avg(rt),top,hw:hws.length,on,late,miss,
     units:UNITS.map(u=>({t:u.title,p:unitPct(s.progress[u.id],u)})),points:totalPoints(s)};
 }
 function reportText(s,month,R,comment){
@@ -2980,6 +2984,7 @@ function reportText(s,month,R,comment){
   L.push('','■ 숙제',R.hw?'- 이번 달 숙제 '+R.hw+'개 중 '+(R.on+R.late)+'개 제출 (정시 '+R.on+', 지각 '+R.late+', 미제출 '+R.miss+')':'- 이번 달 숙제 기록 없음');
   if(R.spk&&R.spk.n)L.push('','■ 스피킹','- AI 영어 대화 '+R.spk.n+'회 (총 '+R.spk.turns+'턴)','- 목표 단어 사용 '+R.spk.wu+' / '+R.spk.wt+'개','- 고친 문장 '+R.spk.corr+'개');
   if(R.gr&&R.gr.n){L.push('','■ 문법','- 문법 문제 풀이 '+R.gr.n+'회 · '+R.gr.q+'문제'+(R.gr.avg!==null?' (정답률 '+R.gr.avg+'%)':''));if(R.gr.les.length)L.push('- 연습한 단원: '+R.gr.les.join(', '));L.push('- 다시 볼 문제 '+R.gr.wn+'개')}
+  if(R.ck&&(R.ck.w||R.ck.st||R.ck.tot)){L.push('','■ 숙제 체크 · 도장');if(R.ck.w)L.push('- 주간 숙제 '+R.ck.w+'주 · 숙제 '+R.ck.it+'개 중 '+R.ck.dn+'개 완료 ('+Math.round(R.ck.dn/Math.max(1,R.ck.it)*100)+'%)');L.push('- 이번 달 받은 도장 '+fmtN(R.ck.st)+'개'+(R.ck.st?' (도장 1개 '+R.ck.full+'번'+(R.ck.half?', 반 개 '+R.ck.half+'번':'')+')':''));L.push('- 지금까지 모은 도장 모두 '+fmtN(R.ck.tot)+'개'+(R.ck.g?' · 상 '+R.ck.g+'번 받음':'')+' · 다음 상까지 '+fmtN(Math.max(0,10-(R.ck.tot-10*R.ck.g)))+'개');if(R.ck.gm)L.push('- 이번 달 도장 10개를 모아 상을 받았어요! 🎁')}
   L.push('','■ 선생님 한마디',comment||'(아직 작성하지 않았어요)');
   return L.join('\n');
 }
