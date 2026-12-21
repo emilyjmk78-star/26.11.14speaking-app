@@ -109,6 +109,7 @@ select,input[type="text"],input[type="search"],input[type="password"]{font:inher
 .ckedit input[type=text]{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--white,#fff)}
 .ckst{font-size:13px;color:var(--muted);min-width:92px}.ckst.ok{color:#2f8a4a;font-weight:700}
 .ckcnt{font-weight:700;margin:4px 0 0}
+.ckmon{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0}.ckdays{margin-bottom:8px}
 .cknav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .ckban{display:block;width:100%;text-align:left;border:2px solid var(--gold);background:var(--white,#fff);border-radius:14px;padding:12px 14px;font-weight:600}
 .hwold>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--muted)}
@@ -2779,6 +2780,11 @@ function ckRoster(){
   DB.students.forEach(s=>{if(s.chkName&&!names.some(n=>ckN(n)===ckN(s.chkName)))names.push(s.chkName)});
   return names.map(n=>({name:n,s:DB.students.find(s=>ckN(s.chkName)===ckN(n))||DB.students.find(s=>!s.chkName&&ckN(s.name)===ckN(n))||null}));
 }
+const CK_MAX=10;const ckOffNow=()=>Math.max(-260,Math.min(CK_MAX,S.ckOff||0));
+function ckOffOf(wk){const a=new Date(ckWeek(0)+'T12:00:00'),b=new Date(wk+'T12:00:00');return Math.round((b-a)/864e5/7)}
+function ckMonth(wk,off){const d=new Date(wk+'T12:00:00'),y=d.getFullYear(),m=d.getMonth(),o=[];const t=new Date(y,m,1,12);t.setDate(1+((2-t.getDay()+7)%7));while(t.getMonth()===m){o.push(ymd(t));t.setDate(t.getDate()+7)}
+  const pm=new Date(y,m-1,1,12),nm=new Date(y,m+1,1,12),first=x=>{x.setDate(1+((2-x.getDay()+7)%7));return ymd(x)},po=ckOffOf(first(pm)),no=ckOffOf(first(nm));
+  return '<div class="ckmon"><button class="btn" data-act="ckgo" data-v="'+po+'">◀</button><b>'+y+'년 '+(m+1)+'월</b>'+(no<=CK_MAX?'<button class="btn" data-act="ckgo" data-v="'+no+'">▶</button>':'<span></span>')+'</div><div class="tabs ckdays">'+o.map(k=>{const ko=ckOffOf(k);return ko>CK_MAX?'':'<button data-act="ckgo" data-v="'+ko+'" aria-selected="'+(ko===off)+'">'+md(k)+' (화)'+(ko===0?' · 이번 주':ko>0?' · 예정':'')+'</button>'}).join('')+'</div>'}
 function ckLatest(s){const cur=ckWeek(0);const ks=Object.keys((s&&s.chk)||{}).filter(k=>k<=cur&&ckItems(s,k).length).sort();return ks.length?ks[ks.length-1]:''}
 function ckLeft(s){const wk=ckLatest(s);return wk?ckItems(s,wk).filter(x=>!ckDone(s,wk,x.id)).length:0}
 function ckBanner(){const s=stu(S.user.id),n=ckLeft(s);return n?'<button class="ckban" data-act="sec" data-v="hw">📋 이번 주 숙제 <b>'+n+'개</b>가 아직 체크되지 않았어요 → 보러 가기</button>':''}
@@ -2791,11 +2797,11 @@ function ckStudent(s){
    +'<p class="ckcnt">'+(dn===it.length?'🎉 다 했어요! ('+dn+'/'+it.length+')':it.length+'개 중 <b>'+dn+'개</b> 완료')+'</p>'+(dn?'<p class="ckcheer">💛 '+esc(ckCall(s.name))+', 꾸준함과 성실함을 응원해!</p>':'')+(ckWk(s,wk)?'<p class="ckgot">이번 주 도장 '+stampHtml(ckUpTo(s,wk),ckWk(s,wk)===0.5)+' '+(ckWk(s,wk)===1?'숙제를 모두 해서 도장 1개!':'숙제 하나를 못 해서 도장 반 개')+'</p>':'')+stampCard(s,false)+'<p class="meta">한 주 숙제를 모두 하면 도장 1개, 하나를 못 하면 반 개를 받아요. 도장 10개를 모으면 상을 받아요!</p></div>';
 }
 function ckTeacher(){
-  const R=ckRoster(),off=Math.min(0,S.ckOff||0),wk=ckWeek(off);
+  const R=ckRoster(),off=ckOffNow(),wk=ckWeek(off);
   if(!S.ckSel||!R.some(r=>r.name===S.ckSel))S.ckSel=R[0].name;
   const r=R.find(x=>x.name===S.ckSel),s=r.s;
   const chips='<div class="tabs">'+R.map(x=>{const it=ckItems(x.s,wk),dn=it.filter(y=>ckDone(x.s,wk,y.id)).length;return '<button data-act="ckpick" data-v="'+esc(x.name)+'" aria-selected="'+(x.name===S.ckSel)+'">'+esc(x.name)+' <span class="meta">'+(!x.s?'(미가입)':(it.length?dn+'/'+it.length:'-')+' · 🏅'+fmtN(ckTotal(x.s)))+'</span></button>'}).join('')+'</div>';
-  const nav='<div class="cknav"><button class="btn" data-act="ckweek" data-v="-1">◀ 지난주</button><b>'+md(wk)+' (화) 주'+(off===0?' · 이번 주':'')+'</b>'+(off<0?'<button class="btn" data-act="ckweek" data-v="1">다음주 ▶</button>':'<span></span>')+'</div>';
+  const nav='<div class="cknav"><button class="btn" data-act="ckweek" data-v="-1">◀ 지난주</button><b>'+md(wk)+' (화) 주'+(off===0?' · 이번 주':off>0?' · 미리 쓰기':'')+'</b>'+(off<CK_MAX?'<button class="btn" data-act="ckweek" data-v="1">다음주 ▶</button>':'<span></span>')+'</div>'+ckMonth(wk,off)+(off!==0?'<div class="acts"><button class="btn" data-act="ckgo" data-v="0">이번 주로 돌아가기</button></div>':'');
   let body;
   if(!s){
     const free=DB.students.filter(x=>!R.some(y=>y.s&&y.s.uid===x.uid));
@@ -2817,19 +2823,20 @@ function ckTeacher(){
 }
 function ckAct(a,v){
   if(a==='ckpick'){S.ckSel=v;return true}
-  if(a==='ckweek'){S.ckOff=Math.min(0,(S.ckOff||0)+Number(v));return true}
+  if(a==='ckweek'){S.ckOff=Math.min(CK_MAX,(S.ckOff||0)+Number(v));return true}
+  if(a==='ckgo'){S.ckOff=Math.min(CK_MAX,Number(v)||0);return true}
   if(a==='ckrow'){if(S.ck)S.ck.rows.push({id:'',t:''});return true}
-  if(a==='ckcopy'){const r=ckRoster().find(x=>x.name===S.ckSel);if(r&&r.s&&S.ck){S.ck.rows=ckItems(r.s,ckWeek(Math.min(0,S.ckOff||0)-1)).map(x=>({id:'',t:x.t}));while(S.ck.rows.length<5)S.ck.rows.push({id:'',t:''});S.ck.msg='지난주 리스트를 가져왔어요. 고친 뒤 저장을 눌러 주세요.'}return true}
+  if(a==='ckcopy'){const r=ckRoster().find(x=>x.name===S.ckSel);if(r&&r.s&&S.ck){S.ck.rows=ckItems(r.s,ckWeek(ckOffNow()-1)).map(x=>({id:'',t:x.t}));while(S.ck.rows.length<5)S.ck.rows.push({id:'',t:''});S.ck.msg='지난주 리스트를 가져왔어요. 고친 뒤 저장을 눌러 주세요.'}return true}
   if(a==='cklink'||a==='ckadd'){const el=$(a==='cklink'?'cklink':'ckaddsel');if(!el)return true;const s=DB.students.find(x=>x.uid===el.value);if(!s)return true;const nm=a==='cklink'?S.ckSel:s.name;s.chkName=nm;S.ckSel=nm;setDoc(doc(fdb,'users',s.uid),{chkName:nm},{merge:true}).catch(()=>{});return true}
   if(a==='ckstamp'||a==='ckgift'){
     const r=ckRoster().find(x=>x.name===S.ckSel);if(!r||!r.s)return true;const s=r.s;
     if(a==='ckgift'){s.gift=((s.gift||[]).slice()).concat(new Date().toISOString());setDoc(doc(fdb,'users',s.uid),{gift:s.gift},{merge:true}).catch(()=>{if(S.ck)S.ck.msg='저장하지 못했어요. 인터넷 연결을 확인해 주세요.';render()});return true}
-    const wk=ckWeek(Math.min(0,S.ckOff||0)),n=Number(v),val=(n===1||n===0.5)?{v:n,at:new Date().toISOString()}:null;
+    const wk=ckWeek(ckOffNow()),n=Number(v),val=(n===1||n===0.5)?{v:n,at:new Date().toISOString()}:null;
     s.stw=Object.assign({},s.stw||{});s.stw[wk]=val;
     setDoc(doc(fdb,'users',s.uid),{stw:{[wk]:val}},{merge:true}).catch(e=>{if(S.ck)S.ck.msg='도장을 저장하지 못했어요. ('+((e&&e.code)||'오류')+')';render()});
     return true}
   if(a==='cksave'){
-    const r=ckRoster().find(x=>x.name===S.ckSel);if(!r||!r.s||!S.ck)return true;const s=r.s,wk=ckWeek(Math.min(0,S.ckOff||0));
+    const r=ckRoster().find(x=>x.name===S.ckSel);if(!r||!r.s||!S.ck)return true;const s=r.s,wk=ckWeek(ckOffNow());
     ckBk.set(S.ck.key,{rows:S.ck.rows});const items=S.ck.rows.filter(x=>x.t.trim()).map(x=>({id:x.id||('k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),t:x.t.trim()}));
     s.chk=Object.assign({},s.chk||{});s.chk[wk]={items:items,at:new Date().toISOString()};
     S.ck.rows=items.map(x=>({id:x.id,t:x.t}));while(S.ck.rows.length<5)S.ck.rows.push({id:'',t:''});S.ck.msg='저장 중…';
