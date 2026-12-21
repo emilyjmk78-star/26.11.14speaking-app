@@ -2,7 +2,7 @@
    레벨: low = 초등 저학년, high = 초등 고학년, mid = 중등
    초등: 뉴스 3 + 문학 2 / 중등: 비문학(뉴스) 5
    뉴스 기사는 실제 최근 뉴스를 바탕으로 새로 쓴 글이고, 문학은 저작권이 끝난 작품(이솝, 오 헨리, 안데르센)을 쉽게 다시 쓴 글이에요.
-   quiz.a = 정답 번호 (0부터 시작)
+   quiz.a = 정답 번호 (0부터 시작, 보기 5개)
    thinking.hint / writing.starters = 초등만 화면에 보여요 (중등 데이터에는 넣지 않음) */
 window.SHADOW_WEEK = {
   id: 'w1',
@@ -15,24 +15,29 @@ window.SHADOW_WEEK = {
     title: 'A Tiny New Animal',
     source: '2026년 12월 뉴스: 미국 콜로라도에서 88년 만에 새로운 육지 포유류 발견',
     sentences: [
-      'Scientists found a new animal in Colorado.',
+      'Scientists found a new animal in Colorado, a state in America.',
       'It is a tiny shrew.',
       'A shrew looks a little like a mouse.',
-      'It has a long nose and small eyes.',
+      'It has a long, pointy nose and very small eyes.',
       'This shrew is about as long as your finger.',
-      'It is lighter than a coin!',
-      'It lives high up in the mountains.',
-      'Its name comes from a word that means "tiny."',
+      'It is even lighter than a coin!',
+      'It lives high up in the mountains, where it is cold.',
+      'A scientist first saw it in 2012.',
+      'She looked closely and saw that its head was smaller than the heads of other shrews.',
+      'She and her team studied it for many years.',
+      'At last, they knew it was a new kind of animal.',
+      'They named it with a word that means "tiny."',
+      'The word comes from the Ute people, who have lived on that land for a long time.',
       'It is the first new land mammal found in America in 88 years.',
       'There are still new things to find on Earth!'
     ],
     vocab: [['scientist','과학자'],['tiny','아주 작은'],['shrew','뒤쥐'],['mountain','산'],['mammal','포유류']],
     quiz: [
-      { q: 'What did scientists find?', ko: '과학자들은 무엇을 찾았나요?', o: ['a new kind of fish','a tiny new shrew','a big brown bear','a new flower'], a: 1 },
-      { q: 'What does a shrew look like?', ko: '뒤쥐는 무엇처럼 생겼나요?', o: ['a little like a mouse','a little like a bird','a little like a cat','a little like a frog'], a: 0 },
-      { q: 'Where does the shrew live?', ko: '뒤쥐는 어디에 사나요?', o: ['in the sea','in a big city','high up in the mountains','in a hot desert'], a: 2 },
-      { q: 'What does its name mean?', ko: '이름은 무슨 뜻인가요?', o: ['fast','brown','happy','tiny'], a: 3 },
-      { q: '"It is lighter than a coin." This means the shrew is ___.', ko: '"동전보다 가볍다"는 뒤쥐가 어떻다는 뜻일까요?', o: ['very heavy','very light','very loud','very old'], a: 1 }
+      { q: 'What did scientists find?', ko: '과학자들은 무엇을 찾았나요?', o: ['a new kind of fish', 'a tiny new shrew', 'a big brown bear', 'a new flower', 'a new bird'], a: 1 },
+      { q: 'When did a scientist first see the shrew?', ko: '과학자는 언제 처음 뒤쥐를 보았나요?', o: ['in 1938', 'in 2020', 'in 2012', 'last week', 'in 1990'], a: 2 },
+      { q: 'Where does the shrew live?', ko: '뒤쥐는 어디에 사나요?', o: ['in the sea', 'in a big city', 'in a hot desert', 'high up in the mountains', 'under a house'], a: 3 },
+      { q: 'How did the scientist know it was different?', ko: '과학자는 어떻게 다른 뒤쥐라는 걸 알았나요?', o: ['Its tail was blue.', 'Its head was smaller.', 'It could fly.', 'It was very loud.', 'It had big ears.'], a: 1 },
+      { q: '"It is even lighter than a coin." This means the shrew is ___.', ko: '"동전보다 가볍다"는 뒤쥐가 어떻다는 뜻일까요?', o: ['very heavy', 'very loud', 'very old', 'very fast', 'very light'], a: 4 }
     ],
     thinking: [
       { tag: 'Inferring', q: 'Why do you think nobody found this shrew before?', ko: '왜 아무도 이 뒤쥐를 일찍 찾지 못했을까요?', hint: 'I think it was hard to find because it is very ___.' },
@@ -49,24 +54,29 @@ window.SHADOW_WEEK = {
     title: 'The North Wind and the Sun',
     source: '이솝 우화 「북풍과 해님」 쉽게 다시 쓰기',
     sentences: [
-      'The North Wind and the Sun had an argument.',
+      'One cold day, the North Wind and the Sun had an argument.',
       '"I am stronger than you," said the Wind.',
-      '"Let\'s find out," said the Sun.',
-      'They saw a man walking in a warm coat.',
-      '"Whoever can take off his coat wins," said the Sun.',
-      'The Wind blew and blew.',
-      'But the man held his coat tighter.',
-      'Then the Sun smiled and shined warmly.',
-      'The man got hot and took off his coat.',
-      'Being kind can be stronger than being rough.'
+      '"Maybe you are, and maybe you are not," said the Sun.',
+      '"Let\'s have a contest and find out."',
+      'Just then, they saw a man walking down the road.',
+      'He was wearing a big, warm coat.',
+      '"Whoever can make that man take off his coat wins," said the Sun.',
+      'The Wind went first.',
+      'He blew and blew as hard as he could.',
+      'The air got colder, so the man held his coat even tighter.',
+      'At last, the Wind was tired and gave up.',
+      'Then it was the Sun\'s turn.',
+      'The Sun smiled and shined softly and warmly.',
+      'Soon the man felt hot, so he took off his coat and sat under a tree.',
+      'Being gentle and kind can be stronger than being rough.'
     ],
     vocab: [['argument','말다툼'],['stronger','더 강한'],['blow (blew)','(바람이) 불다'],['tighter','더 꽉'],['warmly','따뜻하게']],
     quiz: [
-      { q: 'What did the Wind and the Sun argue about?', ko: '바람과 해님은 무엇 때문에 다투었나요?', o: ['who was bigger','who was stronger','who was older','who was faster'], a: 1 },
-      { q: 'What was the man wearing?', ko: '남자는 무엇을 입고 있었나요?', o: ['a warm coat','a red hat','a raincoat','a T-shirt'], a: 0 },
-      { q: 'What did the man do when the Wind blew?', ko: '바람이 불자 남자는 어떻게 했나요?', o: ['He ran home.','He took off his coat.','He held his coat tighter.','He fell asleep.'], a: 2 },
-      { q: 'Who won?', ko: '누가 이겼나요?', o: ['the Wind','the man','nobody','the Sun'], a: 3 },
-      { q: 'What is the lesson of the story?', ko: '이 이야기의 교훈은 무엇인가요?', o: ['Being kind can be strong.','Wind is always strong.','Coats are bad.','Never go outside.'], a: 0 }
+      { q: 'What did the Wind and the Sun argue about?', ko: '바람과 해님은 무엇 때문에 다투었나요?', o: ['who was bigger', 'who was older', 'who was stronger', 'who was faster', 'who was brighter'], a: 2 },
+      { q: 'What was the man wearing?', ko: '남자는 무엇을 입고 있었나요?', o: ['a red hat', 'a big, warm coat', 'a raincoat', 'a T-shirt', 'a scarf'], a: 1 },
+      { q: 'What did the man do when the Wind blew?', ko: '바람이 불자 남자는 어떻게 했나요?', o: ['He ran home.', 'He took off his coat.', 'He fell asleep.', 'He held his coat even tighter.', 'He sang a song.'], a: 3 },
+      { q: 'Who won the contest?', ko: '누가 이겼나요?', o: ['the Sun', 'the Wind', 'the man', 'nobody', 'the tree'], a: 0 },
+      { q: 'What is the lesson of the story?', ko: '이 이야기의 교훈은 무엇인가요?', o: ['Wind is always strong.', 'Coats are bad.', 'Never go outside.', 'Being gentle and kind can be strong.', 'Always go first.'], a: 3 }
     ],
     thinking: [
       { tag: 'Inferring', q: 'Why did the man hold his coat tighter?', ko: '남자는 왜 코트를 더 꽉 잡았을까요?', hint: 'He held it tighter because he felt ___.' },
@@ -84,23 +94,28 @@ window.SHADOW_WEEK = {
     source: '2026년 11~12월 뉴스: 유럽·일본 탐사선 베피콜롬보, 수성 도착',
     sentences: [
       'Mercury is the planet closest to the Sun.',
-      'It is small and very hot in the day.',
-      'A spaceship flew to Mercury for eight years.',
-      'Its name is BepiColombo.',
-      'In November, it finally got there!',
+      'It is the smallest planet, too.',
+      'In the daytime, it is very, very hot.',
+      'But at night, it gets very cold.',
+      'A spaceship named BepiColombo flew to Mercury.',
+      'The trip took eight long years!',
+      'Getting close to the Sun is hard, because the Sun pulls things in fast.',
+      'So the spaceship flew around other planets to slow down.',
+      'In November, it finally got to Mercury.',
       'BepiColombo is really two spaceships in one.',
       'One is from Europe, and one is from Japan.',
-      'Now the two will split and fly on their own paths.',
+      'Now the two will split and fly around Mercury on their own paths.',
       'They will take pictures and study the planet.',
-      'Scientists want to learn new things about Mercury.'
+      'Scientists want to know if there is ice in Mercury\'s dark holes.',
+      'Who knows what they will find?'
     ],
     vocab: [['planet','행성'],['closest','가장 가까운'],['spaceship','우주선'],['finally','마침내'],['split','나누어지다']],
     quiz: [
-      { q: 'Which planet is closest to the Sun?', ko: '태양에 가장 가까운 행성은?', o: ['Earth','Mars','Mercury','Jupiter'], a: 2 },
-      { q: 'How long did the spaceship fly?', ko: '우주선은 얼마나 오래 날아갔나요?', o: ['eight years','eight days','eight months','eight hours'], a: 0 },
-      { q: 'When did it get to Mercury?', ko: '언제 수성에 도착했나요?', o: ['in May','in July','in September','in November'], a: 3 },
-      { q: 'Where are the two spaceships from?', ko: '두 우주선은 어디에서 왔나요?', o: ['America and China','Europe and Japan','Korea and Japan','Europe and Africa'], a: 1 },
-      { q: 'What will the spaceships do?', ko: '우주선들은 무엇을 할까요?', o: ['bring people to Mercury','play music','take pictures and study','land on the Sun'], a: 2 }
+      { q: 'Which planet is closest to the Sun?', ko: '태양에 가장 가까운 행성은?', o: ['Earth', 'Mars', 'Jupiter', 'Mercury', 'Venus'], a: 3 },
+      { q: 'How long did the trip take?', ko: '여행은 얼마나 걸렸나요?', o: ['eight days', 'eight years', 'eight months', 'eight hours', 'eight weeks'], a: 1 },
+      { q: 'Why did the spaceship fly around other planets?', ko: '우주선은 왜 다른 행성 주위를 돌았나요?', o: ['to slow down', 'to get food', 'to take a rest', 'to find friends', 'to go faster'], a: 0 },
+      { q: 'Where are the two spaceships from?', ko: '두 우주선은 어디에서 왔나요?', o: ['America and China', 'Korea and Japan', 'Europe and Japan', 'Europe and Africa', 'Canada and Korea'], a: 2 },
+      { q: 'What do scientists want to know?', ko: '과학자들은 무엇이 궁금한가요?', o: ['if Mercury has trees', 'if there is ice in Mercury\'s dark holes', 'if people live there', 'if Mercury has a moon', 'if it is cold in the day'], a: 1 }
     ],
     thinking: [
       { tag: 'Inferring', q: 'Why did it take so long to get to Mercury?', ko: '수성까지 가는 데 왜 그렇게 오래 걸렸을까요?', hint: 'I think it took long because Mercury is ___.' },
@@ -117,24 +132,29 @@ window.SHADOW_WEEK = {
     title: 'Mina and Mr. Button',
     source: 'EJ English 창작 동화',
     sentences: [
-      'It snowed all night.',
-      'In the morning, Mina ran outside and made a snowman.',
-      'She gave him a carrot nose and a red hat.',
-      '"I will call you Mr. Button," she said.',
+      'It snowed all night long.',
+      'In the morning, everything was white.',
+      'Mina put on her boots and ran outside.',
+      'She rolled a big snowball and a small snowball.',
+      'Then she put the small one on top of the big one.',
+      'She gave her snowman a carrot nose and a red hat.',
+      'She used three black buttons for his coat.',
+      '"I will call you Mr. Button," she said with a smile.',
       'The next day, the sun came out.',
-      'Mr. Button began to melt.',
-      'Mina felt very sad.',
-      'Her grandma said, "Let\'s take a picture of him."',
+      'Mr. Button began to melt, drop by drop.',
+      'Mina felt very sad, and a tear rolled down her cheek.',
+      'Her grandma hugged her and said, "Let\'s take a picture of him."',
+      'They put the picture on the fridge.',
       'Now Mina can see Mr. Button every day.',
-      'We can keep happy days in our hearts.'
+      'Happy days may end, but we can keep them in our hearts.'
     ],
     vocab: [['snowman','눈사람'],['carrot','당근'],['melt','녹다'],['picture','사진'],['heart','마음, 심장']],
     quiz: [
-      { q: 'What did Mina make?', ko: '미나는 무엇을 만들었나요?', o: ['a sandcastle','a snowman','a cake','a kite'], a: 1 },
-      { q: 'What was the snowman\'s nose?', ko: '눈사람의 코는 무엇이었나요?', o: ['a button','a stone','a carrot','an apple'], a: 2 },
-      { q: 'Why did Mr. Button begin to melt?', ko: 'Mr. Button은 왜 녹기 시작했나요?', o: ['The sun came out.','It rained.','A dog ate him.','Mina hugged him.'], a: 0 },
-      { q: 'Who helped Mina?', ko: '누가 미나를 도와주었나요?', o: ['her teacher','her friend','her dad','her grandma'], a: 3 },
-      { q: 'How can Mina see Mr. Button now?', ko: '이제 미나는 어떻게 Mr. Button을 볼 수 있나요?', o: ['in a picture','in the fridge','on TV','in the park'], a: 0 }
+      { q: 'What did Mina make?', ko: '미나는 무엇을 만들었나요?', o: ['a sandcastle', 'a cake', 'a kite', 'a snowman', 'a card'], a: 3 },
+      { q: 'What did Mina use for the snowman\'s coat?', ko: '눈사람 코트에 무엇을 썼나요?', o: ['three black buttons', 'three red apples', 'two stones', 'a blue scarf', 'a paper star'], a: 0 },
+      { q: 'Why did Mr. Button begin to melt?', ko: 'Mr. Button은 왜 녹기 시작했나요?', o: ['It rained.', 'A dog ate him.', 'The sun came out.', 'Mina hugged him.', 'The wind blew.'], a: 2 },
+      { q: 'Who helped Mina feel better?', ko: '누가 미나의 기분을 풀어 주었나요?', o: ['her teacher', 'her grandma', 'her friend', 'her dad', 'her cat'], a: 1 },
+      { q: 'Where did they put the picture?', ko: '사진을 어디에 붙였나요?', o: ['in a book', 'on the wall at school', 'in the snow', 'on the fridge', 'in a box'], a: 3 }
     ],
     thinking: [
       { tag: 'Inferring', q: 'Why did Mina feel sad?', ko: '미나는 왜 슬펐을까요?', hint: 'Mina felt sad because Mr. Button ___.' },
@@ -152,23 +172,28 @@ window.SHADOW_WEEK = {
     source: '2026년 12월 뉴스: 버려지던 금잔화(마리골드)에서 단백질을 찾다',
     sentences: [
       'Marigolds are bright orange and yellow flowers.',
-      'Many farms grow lots of them.',
+      'You may see them in gardens and parks.',
+      'Many farms around the world grow lots of them.',
       'People use marigolds to make pretty yellow colors.',
-      'But many parts of the flowers get thrown away.',
+      'But after that, many parts of the flowers get thrown away.',
+      'That is a lot of waste!',
       'Now scientists found something surprising.',
       'The leftover parts have protein!',
-      'Protein helps our bodies grow strong.',
-      'Someday, marigolds could be part of our food.',
+      'Protein is in foods like eggs, beans, and meat.',
+      'It helps our bodies grow big and strong.',
+      'Scientists think marigold protein could go into our food someday.',
+      'Maybe one day you will eat bread or snacks made with it.',
       'That means less waste and more food for people.',
+      'But first, scientists must check that it is safe and tasty.',
       'Who knew flowers could be so useful?'
     ],
     vocab: [['flower','꽃'],['thrown away','버려진'],['leftover','남은'],['protein','단백질'],['waste','쓰레기, 낭비']],
     quiz: [
-      { q: 'What color are marigolds?', ko: '마리골드는 무슨 색인가요?', o: ['blue and purple','orange and yellow','black and white','pink and green'], a: 1 },
-      { q: 'What do people make with marigolds?', ko: '사람들은 마리골드로 무엇을 만드나요?', o: ['yellow colors','paper','toys','shoes'], a: 0 },
-      { q: 'What did scientists find in the leftover parts?', ko: '과학자들은 남은 부분에서 무엇을 찾았나요?', o: ['gold','water','sugar','protein'], a: 3 },
-      { q: 'What does protein do?', ko: '단백질은 무슨 일을 하나요?', o: ['makes us sleepy','makes us sad','helps our bodies grow strong','makes our hair blue'], a: 2 },
-      { q: 'Why is this good news?', ko: '이 소식이 좋은 이유는?', o: ['less waste and more food','more flowers to throw away','fewer farms','no more vegetables'], a: 0 }
+      { q: 'What color are marigolds?', ko: '마리골드는 무슨 색인가요?', o: ['blue and purple', 'black and white', 'pink and green', 'orange and yellow', 'red and blue'], a: 3 },
+      { q: 'What do people make with marigolds?', ko: '사람들은 마리골드로 무엇을 만드나요?', o: ['paper', 'yellow colors', 'toys', 'shoes', 'glue'], a: 1 },
+      { q: 'What did scientists find in the leftover parts?', ko: '과학자들은 남은 부분에서 무엇을 찾았나요?', o: ['gold', 'water', 'sugar', 'salt', 'protein'], a: 4 },
+      { q: 'Which food has protein?', ko: '단백질이 들어 있는 음식은?', o: ['candy', 'water', 'eggs', 'ice', 'juice'], a: 2 },
+      { q: 'What must scientists check first?', ko: '과학자들이 먼저 확인해야 하는 것은?', o: ['that it is safe and tasty', 'that it is blue', 'that it is cheap to throw away', 'that it grows fast', 'that it smells sweet'], a: 0 }
     ],
     thinking: [
       { tag: 'Inferring', q: 'Why did people throw away parts of the flowers?', ko: '사람들은 왜 꽃의 일부를 버렸을까요?', hint: 'I think they threw them away because they did not know ___.' },
@@ -202,11 +227,11 @@ window.SHADOW_WEEK = {
     ],
     vocab: [['discover','발견하다'],['relative','친척, 비슷한 종류'],['skull','두개골'],['honor','기리다, 존중하다'],['century','100년, 세기']],
     quiz: [
-      { q: 'What is the main idea of the article?', o: ['Shrews are dangerous animals.','A new kind of shrew was found in Colorado.','Moles and mice are the same animal.','Colorado has too many shrews.'], a: 1 },
-      { q: 'What made Christy McCain think the shrew was different?', o: ['its long tail','its loud voice','its much smaller skull','its bright color'], a: 2 },
-      { q: 'Why did the scientists choose a Ute word for the name?', o: ['to honor the Ute people','because it was short','because it was funny','because the shrew is Ute'], a: 0 },
-      { q: 'The word "honor" in the article is closest in meaning to ___.', o: ['forget','show respect for','laugh at','hide'], a: 1 },
-      { q: 'What will McCain do next?', o: ['keep the shrew as a pet','stop studying shrews','move to another country','search more to learn how many there are'], a: 3 }
+      { q: 'What is the main idea of the article?', o: ['Shrews are dangerous animals.', 'A new kind of shrew was found in Colorado.', 'Moles and mice are the same animal.', 'Colorado has too many shrews.', 'Scientists stopped studying animals.'], a: 1 },
+      { q: 'What made Christy McCain think the shrew was different?', o: ['its long tail', 'its loud voice', 'its bright color', 'its sharp teeth', 'its much smaller skull'], a: 4 },
+      { q: 'Why did the scientists choose a Ute word for the name?', o: ['because it was short', 'to honor the Ute people', 'because it was funny', 'because the shrew is Ute', 'because a law said so'], a: 1 },
+      { q: 'The word "honor" in the article is closest in meaning to ___.', o: ['forget', 'laugh at', 'hide', 'show respect for', 'sell'], a: 3 },
+      { q: 'What will McCain do next?', o: ['keep the shrew as a pet', 'stop studying shrews', 'search more to learn how many there are', 'move to another country', 'sell the shrew'], a: 2 }
     ],
     thinking: [
       { tag: 'Inferring', q: 'Why do you think it took more than ten years to prove the shrew was new?', hint: 'I think it took a long time because scientists had to ___.' },
@@ -239,11 +264,11 @@ window.SHADOW_WEEK = {
     ],
     vocab: [['husband','남편'],['chain','(시계) 줄'],['stare','빤히 쳐다보다'],['comb','빗'],['treasure','보물']],
     quiz: [
-      { q: 'Why did Della sell her hair?', o: ['She wanted short hair.','She needed money for Jim\'s gift.','Jim asked her to.','Her hair was too heavy.'], a: 1 },
-      { q: 'What did Della buy for Jim?', o: ['a chain for his watch','a new watch','a hat','combs'], a: 0 },
-      { q: 'What did Jim buy for Della?', o: ['a necklace','a dress','a watch','combs for her hair'], a: 3 },
-      { q: 'Why did Jim "stare" at Della?', o: ['He was angry about dinner.','He did not know her.','He was surprised by her short hair.','He wanted to sleep.'], a: 2 },
-      { q: 'What is the message of the story?', o: ['Money is the best gift.','Love is about giving, not about things.','Never cut your hair.','Watches are important.'], a: 1 }
+      { q: 'Why did Della sell her hair?', o: ['She wanted short hair.', 'Jim asked her to.', 'Her hair was too heavy.', 'She needed money for Jim\'s gift.', 'She wanted to buy food.'], a: 3 },
+      { q: 'What did Della buy for Jim?', o: ['a new watch', 'a hat', 'combs', 'a book', 'a chain for his watch'], a: 4 },
+      { q: 'What did Jim buy for Della?', o: ['combs for her hair', 'a necklace', 'a dress', 'a watch', 'a coat'], a: 0 },
+      { q: 'Why did Jim "stare" at Della?', o: ['He was angry about dinner.', 'He was surprised by her short hair.', 'He did not know her.', 'He wanted to sleep.', 'He saw a ghost.'], a: 1 },
+      { q: 'What is the message of the story?', o: ['Money is the best gift.', 'Never cut your hair.', 'Watches are important.', 'Love is about giving, not about things.', 'Shopping is fun.'], a: 3 }
     ],
     thinking: [
       { tag: 'Inferring', q: 'How do you think Jim felt when he opened Della\'s gift?', hint: 'I think Jim felt ___ because ___.' },
@@ -275,11 +300,11 @@ window.SHADOW_WEEK = {
     ],
     vocab: [['law','법'],['account','계정'],['linked','연결된'],['ban','금지(하다)'],['wisely','현명하게']],
     quiz: [
-      { q: 'What is the article mainly about?', o: ['how to make a social media account','new rules about kids and social media','a famous Italian singer','how to sleep better'], a: 1 },
-      { q: 'Under Italy\'s law, who cannot have their own account?', o: ['children under 13','teens over 15','parents','teachers'], a: 0 },
-      { q: 'What must social media companies do?', o: ['give free phones','close every account','check users\' ages','pay children'], a: 2 },
-      { q: 'Which country banned accounts for children under 16?', o: ['Italy','France','the United Kingdom','Australia'], a: 3 },
-      { q: 'Why do some people NOT like a ban?', o: ['They think teaching kids to use it wisely is better.','They think phones are too expensive.','They think kids should sleep less.','They think social media is boring.'], a: 0 }
+      { q: 'What is the article mainly about?', o: ['how to make a social media account', 'a famous Italian singer', 'new rules about kids and social media', 'how to sleep better', 'a new kind of phone'], a: 2 },
+      { q: 'Under Italy\'s law, who cannot have their own account?', o: ['children under 13', 'teens over 15', 'parents', 'teachers', 'everyone'], a: 0 },
+      { q: 'What must social media companies do?', o: ['give free phones', 'close every account', 'pay children', 'check users\' ages', 'make new games'], a: 3 },
+      { q: 'Which country banned accounts for children under 16?', o: ['Italy', 'France', 'the United Kingdom', 'Korea', 'Australia'], a: 4 },
+      { q: 'Why do some people NOT like a ban?', o: ['They think phones are too expensive.', 'They think teaching kids to use it wisely is better.', 'They think kids should sleep less.', 'They think social media is boring.', 'They want more ads.'], a: 1 }
     ],
     thinking: [
       { tag: 'Inferring', q: 'Why do you think the law lets 13- and 14-year-olds use accounts linked to a parent?', hint: 'I think it is because parents can ___.' },
@@ -311,11 +336,11 @@ window.SHADOW_WEEK = {
     ],
     vocab: [['journey','여행, 여정'],['reach','도착하다, 닿다'],['orbiter','궤도선'],['surface','표면'],['crater','분화구']],
     quiz: [
-      { q: 'What is the main idea of the article?', o: ['A spacecraft reached Mercury after a long trip.','Mercury is bigger than Earth.','Japan built a new airport.','People will live on Mercury.'], a: 0 },
-      { q: 'Why is Mercury hard to reach?', o: ['It is too cold.','It moves backward.','The Sun\'s pull makes spacecraft go too fast.','It has no surface.'], a: 2 },
-      { q: 'Why did BepiColombo fly past other planets?', o: ['to take selfies','to pick up fuel','to visit astronauts','to slow down'], a: 3 },
-      { q: 'What will Mio study?', o: ['Mercury\'s magnetic field','the Moon','Earth\'s oceans','the Sun\'s color'], a: 0 },
-      { q: 'The word "reach" is closest in meaning to ___.', o: ['leave','get to','break','paint'], a: 1 }
+      { q: 'What is the main idea of the article?', o: ['Mercury is bigger than Earth.', 'Japan built a new airport.', 'A spacecraft reached Mercury after a long trip.', 'People will live on Mercury.', 'The Sun is getting smaller.'], a: 2 },
+      { q: 'Why is Mercury hard to reach?', o: ['It is too cold.', 'It moves backward.', 'It has no surface.', 'The Sun\'s pull makes spacecraft go too fast.', 'It is hidden behind Venus.'], a: 3 },
+      { q: 'Why did BepiColombo fly past other planets?', o: ['to take selfies', 'to slow down', 'to pick up fuel', 'to visit astronauts', 'to go faster'], a: 1 },
+      { q: 'What will Mio study?', o: ['the Moon', 'Earth\'s oceans', 'Mercury\'s magnetic field', 'the Sun\'s color', 'Venus\'s clouds'], a: 2 },
+      { q: 'The word "reach" is closest in meaning to ___.', o: ['leave', 'break', 'paint', 'get to', 'forget'], a: 3 }
     ],
     thinking: [
       { tag: 'Inferring', q: 'Why do you think Europe and Japan decided to work together?', hint: 'I think they worked together because ___.' },
@@ -347,11 +372,11 @@ window.SHADOW_WEEK = {
     ],
     vocab: [['fir tree','전나무'],['sigh','한숨 쉬다'],['decorate','장식하다'],['proud','자랑스러운'],['attic','다락방']],
     quiz: [
-      { q: 'What did the little fir tree want at the beginning?', o: ['to be small forever','to be tall like the others','to live in the sea','to become a bird'], a: 1 },
-      { q: 'What did the tree NOT enjoy in the forest?', o: ['the warm sun and the birds','the candles','the children','the attic'], a: 0 },
-      { q: 'Where was the tree taken in winter?', o: ['to a school','to a river','to a house','to a farm'], a: 2 },
-      { q: 'Where was the tree the next morning?', o: ['back in the forest','on the roof','in a garden','in a dark attic'], a: 3 },
-      { q: 'What did the tree learn?', o: ['It was happy before, but did not know it.','Attics are fun.','Trees should be tall.','Stars are heavy.'], a: 0 }
+      { q: 'What did the little fir tree want at the beginning?', o: ['to be small forever', 'to live in the sea', 'to become a bird', 'to be tall like the others', 'to live in a house'], a: 3 },
+      { q: 'What did the tree NOT enjoy in the forest?', o: ['the candles', 'the warm sun and the birds', 'the children', 'the attic', 'the golden star'], a: 1 },
+      { q: 'Where was the tree taken in winter?', o: ['to a school', 'to a river', 'to a farm', 'to a shop', 'to a house'], a: 4 },
+      { q: 'Where was the tree the next morning?', o: ['back in the forest', 'on the roof', 'in a dark attic', 'in a garden', 'in a car'], a: 2 },
+      { q: 'What did the tree learn?', o: ['Attics are fun.', 'Trees should be tall.', 'Stars are heavy.', 'It was happy before, but did not know it.', 'Children are noisy.'], a: 3 }
     ],
     thinking: [
       { tag: 'Inferring', q: 'Why was the little tree never happy in the forest?', hint: 'It was not happy because it always wanted ___.' },
@@ -387,11 +412,11 @@ window.SHADOW_WEEK = {
     ],
     vocab: [['identify','확인하다, 식별하다'],['specimen','표본'],['assume','추정하다'],['habitat','서식지'],['vulnerable','취약한'],['catalogue','목록을 만들다']],
     quiz: [
-      { q: 'What is the main purpose of the article?', o: ['to explain how to catch shrews','to report a new species and explain why it matters','to argue that mountains are dangerous','to compare mice and moles'], a: 1 },
-      { q: 'What first suggested the specimen might be different?', o: ['its unusual color','its loud call','its much smaller skull','its long tail'], a: 2 },
-      { q: 'Why did the researchers choose a Ute word for the name?', o: ['to recognize the Ute people\'s care for the land','because Ute words are short','because the shrew was found by the Ute','because it was required by law'], a: 0 },
-      { q: 'In sentence 12, "vulnerable" is closest in meaning to ___.', o: ['powerful','easily harmed','well hidden','very common'], a: 1 },
-      { q: 'Which can be inferred from the article?', o: ['The shrew is common across the U.S.','Scientists already know how many shrews exist.','Discovering a species can take many years.','The shrew lives near the ocean.'], a: 2 }
+      { q: 'What is the main purpose of the article?', o: ['to explain how to catch shrews', 'to argue that mountains are dangerous', 'to compare mice and moles', 'to report a new species and explain why it matters', 'to describe life in a city'], a: 3 },
+      { q: 'What first suggested the specimen might be different?', o: ['its much smaller skull', 'its unusual color', 'its loud call', 'its long tail', 'its unusual diet'], a: 0 },
+      { q: 'Why did the researchers choose a Ute word for the name?', o: ['because Ute words are short', 'because the shrew was found by the Ute', 'to recognize the Ute people\'s care for the land', 'because it was required by law', 'because the scientists are Ute'], a: 2 },
+      { q: 'In sentence 12, "vulnerable" is closest in meaning to ___.', o: ['powerful', 'well hidden', 'very common', 'easily harmed', 'quickly growing'], a: 3 },
+      { q: 'Which can be inferred from the article?', o: ['The shrew is common across the U.S.', 'Scientists already know how many shrews exist.', 'The shrew lives near the ocean.', 'The species is not affected by climate.', 'Discovering a species can take many years.'], a: 4 }
     ],
     thinking: [
       { tag: 'Inferring', q: 'Why might a new mammal remain undiscovered for so long in a country as well studied as the United States?' },
@@ -424,11 +449,11 @@ window.SHADOW_WEEK = {
     ],
     vocab: [['measure','조치, 법안'],['bar','금지하다'],['verify','확인하다, 검증하다'],['regulator','규제 기관'],['privacy','사생활, 개인정보'],['digital literacy','디지털 활용 능력']],
     quiz: [
-      { q: 'What is the article mainly about?', o: ['how to design a social media app','the debate over age limits for social media','why Australia is a popular country','how teens borrow accounts'], a: 1 },
-      { q: 'According to Italy\'s law, what can a 14-year-old do?', o: ['open an independent account','use an account linked to a parent','use no social media at all','work for a platform'], a: 1 },
-      { q: 'Which is a concern raised by critics?', o: ['Age checks could create privacy risks.','Teens sleep too much.','Platforms are too cheap.','Parents dislike phones.'], a: 0 },
-      { q: 'In sentence 2, "bars" is closest in meaning to ___.', o: ['serves drinks','allows','prevents','reports'], a: 2 },
-      { q: 'What does the writer suggest in the final two sentences?', o: ['All bans will fail.','The effects of these laws are still unknown and important.','Italy\'s law is perfect.','Social media will disappear.'], a: 1 }
+      { q: 'What is the article mainly about?', o: ['how to design a social media app', 'why Australia is a popular country', 'the debate over age limits for social media', 'how teens borrow accounts', 'the history of the internet'], a: 2 },
+      { q: 'According to Italy\'s law, what can a 14-year-old do?', o: ['open an independent account', 'use no social media at all', 'work for a platform', 'use an account linked to a parent', 'vote on the law'], a: 3 },
+      { q: 'Which is a concern raised by critics?', o: ['Age checks could create privacy risks.', 'Teens sleep too much.', 'Platforms are too cheap.', 'Parents dislike phones.', 'The laws are too short.'], a: 0 },
+      { q: 'In sentence 2, "bars" is closest in meaning to ___.', o: ['serves drinks', 'allows', 'reports', 'prevents', 'encourages'], a: 3 },
+      { q: 'What does the writer suggest in the final two sentences?', o: ['All bans will fail.', 'Italy\'s law is perfect.', 'Social media will disappear.', 'Teens should decide the law.', 'The effects of these laws are still unknown and important.'], a: 4 }
     ],
     thinking: [
       { tag: 'Analyzing', q: 'Why do you think social media platforms are "designed to keep users scrolling"? Who benefits from this?' },
@@ -460,11 +485,11 @@ window.SHADOW_WEEK = {
     ],
     vocab: [['orbit','궤도'],['flyby','근접 비행'],['maneuver','기동, 조작'],['glitch','작은 결함'],['interior','내부'],['permanently','영구적으로']],
     quiz: [
-      { q: 'Why is Mercury difficult to reach?', o: ['It is too far from the Sun.','Spacecraft speed up as they approach the Sun.','It has a thick atmosphere.','It moves too slowly.'], a: 1 },
-      { q: 'How did BepiColombo slow down?', o: ['by using planets\' gravity during flybys','by opening a parachute','by turning off its engines','by landing on Venus'], a: 0 },
-      { q: 'What problem happened during orbit insertion?', o: ['A solar panel broke off.','The spacecraft lost contact for a year.','A software glitch caused an unexpected issue.','Mio crashed into Mercury.'], a: 2 },
-      { q: 'In sentence 7, "glitch" is closest in meaning to ___.', o: ['a major success','a small fault','a new planet','a fast engine'], a: 1 },
-      { q: 'What does the final sentence most likely mean?', o: ['Spacecraft should always fly straight.','Mercury is very close to Earth.','The quickest route is not always the best solution.','Short trips are cheaper.'], a: 2 }
+      { q: 'Why is Mercury difficult to reach?', o: ['It is too far from the Sun.', 'It has a thick atmosphere.', 'Spacecraft speed up as they approach the Sun.', 'It moves too slowly.', 'It is always hidden.'], a: 2 },
+      { q: 'How did BepiColombo slow down?', o: ['by opening a parachute', 'by using planets\' gravity during flybys', 'by turning off its engines', 'by landing on Venus', 'by changing its shape'], a: 1 },
+      { q: 'What problem happened during orbit insertion?', o: ['A solar panel broke off.', 'The spacecraft lost contact for a year.', 'Mio crashed into Mercury.', 'A software glitch caused an unexpected issue.', 'It ran out of fuel.'], a: 3 },
+      { q: 'In sentence 7, "glitch" is closest in meaning to ___.', o: ['a major success', 'a new planet', 'a fast engine', 'a long journey', 'a small fault'], a: 4 },
+      { q: 'What does the final sentence most likely mean?', o: ['Spacecraft should always fly straight.', 'The quickest route is not always the best solution.', 'Mercury is very close to Earth.', 'Short trips are cheaper.', 'Planning is a waste of time.'], a: 1 }
     ],
     thinking: [
       { tag: 'Analyzing', q: 'Explain in your own words why a spacecraft heading toward the Sun needs to "brake" instead of speed up.' },
@@ -496,11 +521,11 @@ window.SHADOW_WEEK = {
     ],
     vocab: [['population','인구'],['candidate','후보'],['on a large scale','대규모로'],['agricultural','농업의'],['nutritious','영양가 있는'],['consumer','소비자']],
     quiz: [
-      { q: 'What problem does the article begin with?', o: ['Flowers are disappearing.','Producing enough protein for a growing population is hard.','Tofu is too expensive.','Farmers grow too many vegetables.'], a: 1 },
-      { q: 'Which part of the marigold could become protein?', o: ['the leftover plant material','the seeds only','the yellow coloring','the roots only'], a: 0 },
-      { q: 'What are the "two benefits" mentioned?', o: ['more meat and more water','cheaper flowers and more color','less waste and a new ingredient without extra farmland','faster farming and bigger animals'], a: 2 },
-      { q: 'Why does the writer mention tofu?', o: ['to show that tofu contains marigolds','to show that people\'s tastes can change','to argue that tofu is unhealthy','to compare prices'], a: 1 },
-      { q: 'Which question still needs to be answered?', o: ['whether marigolds are yellow','whether the protein is safe and affordable','whether people need protein','whether flowers grow on farms'], a: 1 }
+      { q: 'What problem does the article begin with?', o: ['Flowers are disappearing.', 'Tofu is too expensive.', 'Producing enough protein for a growing population is hard.', 'Farmers grow too many vegetables.', 'People eat too much protein.'], a: 2 },
+      { q: 'Which part of the marigold could become protein?', o: ['the seeds only', 'the yellow coloring', 'the roots only', 'the leftover plant material', 'the flower\'s smell'], a: 3 },
+      { q: 'What are the "two benefits" mentioned?', o: ['more meat and more water', 'cheaper flowers and more color', 'faster farming and bigger animals', 'more farmland and more animals', 'less waste and a new ingredient without extra farmland'], a: 4 },
+      { q: 'Why does the writer mention tofu?', o: ['to show that people\'s tastes can change', 'to show that tofu contains marigolds', 'to argue that tofu is unhealthy', 'to compare prices', 'to give a recipe'], a: 0 },
+      { q: 'Which question still needs to be answered?', o: ['whether marigolds are yellow', 'whether people need protein', 'whether flowers grow on farms', 'whether the protein is safe and affordable', 'whether tofu is popular'], a: 3 }
     ],
     thinking: [
       { tag: 'Analyzing', q: 'Why might turning waste into food be better for the environment than creating new farmland?' },
@@ -532,11 +557,11 @@ window.SHADOW_WEEK = {
     ],
     vocab: [['breakthrough','획기적 발전'],['transformation','변화, 변혁'],['proof','증명'],['hypothesis','가설'],['caution','신중함, 주의'],['theorem','정리(수학)']],
     quiz: [
-      { q: 'What did Science choose as its 2026 Breakthrough of the Year?', o: ['a new robot teacher','AI\'s transformation of mathematics','a cure for a disease','a trip to Mercury'], a: 1 },
-      { q: 'Why are many mathematicians cautious?', o: ['AI proofs are often too short.','Some AI proofs are very hard for humans to check.','AI cannot write papers.','The Riemann hypothesis is easy.'], a: 1 },
-      { q: 'According to the article, when is a math result accepted?', o: ['when a computer prints it','when it is popular online','when other experts have verified every step','when it is 167 years old'], a: 2 },
-      { q: 'In sentence 6, "urging caution" is closest in meaning to ___.', o: ['telling people to be careful','asking people to hurry','celebrating loudly','refusing to speak'], a: 0 },
-      { q: 'What does the writer predict about human mathematicians?', o: ['They will disappear.','They will only check spelling.','They may focus more on choosing important problems.','They will stop using computers.'], a: 2 }
+      { q: 'What did Science choose as its 2026 Breakthrough of the Year?', o: ['a new robot teacher', 'a cure for a disease', 'AI\'s transformation of mathematics', 'a trip to Mercury', 'a new calculator'], a: 2 },
+      { q: 'Why are many mathematicians cautious?', o: ['AI proofs are often too short.', 'AI cannot write papers.', 'The Riemann hypothesis is easy.', 'Some AI proofs are very hard for humans to check.', 'Computers are too slow.'], a: 3 },
+      { q: 'According to the article, when is a math result accepted?', o: ['when a computer prints it', 'when other experts have verified every step', 'when it is popular online', 'when it is 167 years old', 'when an AI agrees'], a: 1 },
+      { q: 'In sentence 6, "urging caution" is closest in meaning to ___.', o: ['asking people to hurry', 'celebrating loudly', 'telling people to be careful', 'refusing to speak', 'giving up'], a: 2 },
+      { q: 'What does the writer predict about human mathematicians?', o: ['They will disappear.', 'They will only check spelling.', 'They will stop using computers.', 'They may focus more on choosing important problems.', 'They will all become programmers.'], a: 3 }
     ],
     thinking: [
       { tag: 'Analyzing', q: 'Why is checking every step so important in mathematics, more than in many other fields?' },
