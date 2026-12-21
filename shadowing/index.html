@@ -181,6 +181,9 @@ const AI_KEY = 'ej_speaking_apiKey';            // 기존 말하기 앱과 같�
 const AI_SETTINGS = 'ej_speaking_settings';
 /* 테스트용: 콘솔에서 EJ_DEBUG.mock = true → API 없이 가짜 채점 */
 const EJ_DEBUG = window.EJ_DEBUG = { mock: /[?&]mock=1/.test(location.search) };
+/* Claude 미리보기 화면 안에서 열렸는지: 녹음이 막혀 있어서 발음 채점은 예시 결과로, 서술형 채점은 Claude 가 대신 함 */
+const Host = { inArtifact: typeof window.claude?.use === 'function', sample: null };
+const demoPron = () => Host.inArtifact && !apiKey() && !EJ_DEBUG.mock;
 
 /* =========================================================
    도우미
@@ -222,7 +225,7 @@ function models() {
   let st = {}; try { st = JSON.parse(localStorage.getItem(AI_SETTINGS)) || {}; } catch {}
   return [(st.modelPrimary || '').trim() || AI_CFG.primary, (st.modelFallback || '').trim() || AI_CFG.fallback];
 }
-const aiReady = () => EJ_DEBUG.mock || !!apiKey();
+const aiReady = () => EJ_DEBUG.mock || !!apiKey() || Host.inArtifact;
 async function geminiOnce(model, parts, useThinking) {
   const gc = { temperature: 0.2, responseMimeType: 'application/json' };
   if (useThinking && AI_CFG.thinking[model]) gc.thinkingConfig = { thinkingLevel: AI_CFG.thinking[model] };
@@ -256,6 +259,11 @@ function aiError(r) {
 /* JSON 결과를 돌려줌. 실패하면 { error } */
 async function askAI(parts, mockFn) {
   if (EJ_DEBUG.mock) { await new Promise(r => setTimeout(r, 400)); return mockFn(); }
+  if (!apiKey() && Host.inArtifact) {
+    if (!Host.sample) return { error: 'Claude 채점을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.' };
+    try { const v = await Host.sample.json(parts.map(x => x.text || '').join('\n'), { modelTier: 'default' }); return v && typeof v === 'object' ? v : { error: 'AI 답을 읽지 못했어요. 다시 해 주세요.' }; }
+    catch (e) { return { error: e?.code === 'not_granted' ? 'Claude 채점 사용이 허용되지 않았어요.' : e?.code === 'rate_limited' ? '잠시 후 다시 눌러 주세요.' : 'AI 채점 중 문제가 생겼어요.' }; }
+  }
   if (!apiKey()) return { error: 'AI 키가 없어요. 선생님 설정에서 Gemini 키를 넣어 주세요.' };
   const [m1, m2] = models();
   let r = await geminiOnce(m1, parts, true);
@@ -291,10 +299,17 @@ ${targets.map((t, k) => `${k}: ${tokens(t).map((w, i) => `${i}:${w}`).join(' ')}
 }
 /* 가짜 채점 (테스트용) */
 function mockPron(targets, solo) {
-  const types = ['pron', 'stress', 'into', 'skip'];
-  const clips = targets.map((t, k) => { const n = tokens(t).length;
-    const issues = (k % 3 === 2) ? [] : [{ w: (k * 3) % n, type: types[k % 4], heard: 'xx', tip: '입 모양을 크게 해서 다시 말해 봐요' }, ...(k % 2 ? [{ w: n - 1, type: 'into', heard: '↗', tip: '문장 끝은 내려서 말해요' }] : [])];
-    return { k, issues, comment: '또박또박 잘 읽었어요! 빨간 단어만 다시 연습해요.' }; });
+  const TIP = { pron: ['th는 혀끝을 윗니 사이에 살짝 대요', 'f는 윗니로 아랫입술을 살짝 물어요', 'r은 혀를 입천장에 닿지 않게 말아요', '끝소리를 삼키지 말고 살려요'],
+    stress: ['강세가 있는 음절을 더 크고 길게 말해요', '중요한 단어를 더 힘주어 말해요'], into: ['문장 끝은 내려서 말해요', '쉼표에서 살짝 올렸다가 쉬어요'], skip: ['이 단어를 빠뜨렸어요', '작게 말해서 안 들렸어요'] };
+  const HEARD = { pron: ['sink', 'pound', 'lain', 'mountain-eu'], stress: ['an-I-mal', 'moun-TAINS'], into: ['↗', '→ (평평)'], skip: ['', ''] };
+  const pick = a => a[Math.random() * a.length | 0];
+  const clips = targets.map((t, k) => { const tk = tokens(t), n = tk.length;
+    const cand = tk.map((w, i) => i).filter(i => tk[i].replace(/[^A-Za-z]/g, '').length > 3);
+    const cnt = solo ? Math.min(cand.length, 6 + (Math.random() * 6 | 0)) : (Math.random() < 0.35 ? 0 : 1 + (Math.random() * 2 | 0));
+    const used = new Set(), issues = [];
+    for (let j = 0; j < cnt && cand.length; j++) { const w = pick(cand); if (used.has(w)) continue; used.add(w);
+      const type = w === n - 1 ? 'into' : pick(['pron', 'pron', 'stress', 'skip', 'into']); issues.push({ w, type, heard: pick(HEARD[type]), tip: pick(TIP[type]) }); }
+    return { k, issues, comment: issues.length ? '잘 따라 했어요! 색깔 단어만 다시 연습해요.' : '완벽해요! 🌟' }; });
   return solo ? { clips, scores: { pron: 82, stress: 76, into: 71, fluency: 80 }, summary: '처음부터 끝까지 잘 읽었어요. 문장 끝 억양을 내려 주세요.', practice: ['found', 'mountains'] } : { clips };
 }
 
@@ -384,6 +399,13 @@ function recError(c) {
 }
 /* auto=true 이면 말을 시작한 뒤 1.6초 조용하면 자동으로 멈춤 */
 async function record({ auto, maxMs, onLevel }) {
+  if (demoPron()) {
+    let resolve, t; const done = new Promise(r => resolve = r);
+    const iv = setInterval(() => onLevel?.(Math.random() * 0.7), 120);
+    const stop = () => { clearInterval(iv); clearTimeout(t); Rec.busy = null; resolve({ blob: new Blob([], { type: 'audio/wav' }), spoke: true, ms: 1 }); return done; };
+    if (auto) t = setTimeout(stop, 3500);
+    Rec.busy = { stop }; return { stop, done };
+  }
   const stream = await micStream();
   Rec.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
   if (Rec.ctx.state === 'suspended') try { await Rec.ctx.resume(); } catch {}
@@ -426,7 +448,7 @@ async function toWavB64(blob) {
 }
 /* 녹음 여러 개 + 문장들을 AI 로 보내 채점 */
 async function gradePron(lv, targets, blobs, solo) {
-  if (EJ_DEBUG.mock) { await new Promise(r => setTimeout(r, 500)); return mockPron(targets, solo); }
+  if (EJ_DEBUG.mock || demoPron()) { await new Promise(r => setTimeout(r, 500)); return mockPron(targets, solo); }
   if (!apiKey()) return { error: 'AI 키가 없어요. 선생님 설정에서 Gemini 키를 넣어 주세요.' };
   let audios;
   try { audios = await Promise.all(blobs.map(toWavB64)); } catch { return { error: '녹음 파일을 처리하지 못했어요. 다시 녹음해 주세요.' }; }
@@ -666,6 +688,7 @@ function step1(a, p, el) {
 
 /* 2단계: 한 문장씩 따라 말하기 (1회차 전체 → 틀린 문장만 2회차) → 혼자 읽기 */
 function step2(a, p, el) {
+  if (demoPron()) setTimeout(() => { if ($('stage') === el && !el.querySelector('.demo')) el.insertAdjacentHTML('afterbegin', '<p class="notice demo">📌 Claude 미리보기 화면에서는 녹음이 막혀 있어요. 그래서 따라 말하기 채점은 <b>화면이 어떻게 보이는지 보여주는 예시 결과</b>예요. 실제 발음 채점은 Netlify 앱에서 녹음으로 해요.</p>'); }, 0);
   const sh = p.sh, n = a.sentences.length;
   const redo = sh.r1 ? sh.r1.res.filter(r => r.issues.length).map(r => r.i) : [];
   const phase = view.sub.phase
@@ -990,7 +1013,11 @@ function renderRecords() {
 
 /* ============ 시작 ============ */
 if (!W) $('app').innerHTML = '<p class="notice err">이번 주 글을 불러오지 못했어요.</p>';
-else { if (!db.current || !db.students[db.current]) view.name = 'profile'; render(); }
+else {
+  if (!db.current || !db.students[db.current]) view.name = 'profile';
+  render();
+  if (Host.inArtifact) window.claude.use('sample').then(x => { Host.sample = x; }).catch(() => {});
+}
 }
 </script>
 </body>
