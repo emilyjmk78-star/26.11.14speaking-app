@@ -184,6 +184,8 @@ const EJ_DEBUG = window.EJ_DEBUG = { mock: /[?&]mock=1/.test(location.search) };
 /* Claude 미리보기 화면 안에서 열렸는지: 녹음이 막혀 있어서 발음 채점은 예시 결과로, 서술형 채점은 Claude 가 대신 함 */
 const Host = { inArtifact: typeof window.claude?.use === 'function', sample: null };
 const demoPron = () => Host.inArtifact && !apiKey() && !EJ_DEBUG.mock;
+/* 테스트 주소(Netlify 미리보기)나 Claude 미리보기에서는 선생님 미리보기가 자동으로 켜짐 */
+const AUTO_PREVIEW = Host.inArtifact || /^deploy-preview-|--/.test(location.hostname) || location.protocol === 'file:';
 
 /* =========================================================
    도우미
@@ -199,6 +201,7 @@ const tokens = s => String(s).split(/\s+/).filter(Boolean);
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { db = {}; }
 db.students ||= {}; db.preview ||= false;
+if (typeof AUTO_PREVIEW !== 'undefined' && AUTO_PREVIEW) db.preview = true;
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} }
 const me = () => db.current && db.students[db.current];
 function prog(aid) {
@@ -647,7 +650,7 @@ function renderLesson() {
     <p class="small muted" style="margin:0">${DAY_KO[a.day - 1]}요일 · <span class="tag ${a.genre === 'literature' ? 'lit' : ''}">${a.genre === 'literature' ? '문학' : '뉴스'}</span> ${esc(a.source)}</p>
     <h1>${esc(a.title)}</h1>
     <div class="steps">${STEP_NAMES.map((n, i) => { const k = i + 1, ok = p.step > k || !!p.done;
-      return `<button class="step ${k === cur ? 'cur' : ''} ${ok ? 'ok' : ''}" data-s="${k}" ${k <= p.step || p.done ? '' : 'disabled'}>${ok ? '✓ ' : k + '. '}${n}</button>`; }).join('')}</div>
+      return `<button class="step ${k === cur ? 'cur' : ''} ${ok ? 'ok' : ''}" data-s="${k}" ${k <= p.step || p.done || db.preview ? '' : 'disabled'}>${ok ? '✓ ' : k + '. '}${n}</button>`; }).join('')}</div>
     <div id="stage"></div>
     ${db.preview && !p.done && cur === p.step ? '<p class="foot"><button class="btn ghost sm" id="skip">👩‍🏫 이 단계 건너뛰기 (미리보기)</button></p>' : ''}`;
   $('app').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { stopAll(); view.sub = { step: +b.dataset.s }; renderLesson(); });
@@ -656,11 +659,11 @@ function renderLesson() {
 }
 function finishStep(a, p, k) {
   stopAll();
-  if (p.step === k) p.step = k + 1;
+  if (p.step === k || db.preview) p.step = Math.max(p.step, k + 1);
   if (k === 5 && !p.done) { p.done = today(); save(); fireworks(); toast('오늘 공부를 모두 끝냈어요! 🎉', 3500); return go('home'); }
-  save(); view.sub = { step: Math.min(p.step, 5) }; renderLesson(); scrollTo(0, 0);
+  save(); view.sub = { step: Math.min(db.preview ? k + 1 : p.step, 5) }; renderLesson(); scrollTo(0, 0);
 }
-const nextBtn = (ok, label = '다음 단계로 →') => `<p style="margin-top:18px"><button class="btn g" id="next" ${ok ? '' : 'disabled'}>${label}</button></p>`;
+const nextBtn = (ok, label = '다음 단계로 →') => `<p style="margin-top:18px"><button class="btn g" id="next" ${ok || db.preview ? '' : 'disabled'}>${label}</button></p>`;
 const articleHtml = a => `<div class="article" id="art">${a.sentences.map((s, i) => `<span data-i="${i}">${esc(s)}</span>`).join(' ')}</div>`;
 const vocabHtml = a => `<div class="vocab">${a.vocab.map(([w, k]) => `<span><b>${esc(w)}</b> ${esc(k)}</span>`).join('')}</div>`;
 function hl(i) { document.querySelectorAll('#art span').forEach(s => s.classList.toggle('on', +s.dataset.i === i)); document.querySelector(`#art span[data-i="${i}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
