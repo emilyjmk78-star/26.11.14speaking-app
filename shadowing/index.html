@@ -183,7 +183,7 @@ const AI_SETTINGS = 'ej_speaking_settings';
 const EJ_DEBUG = window.EJ_DEBUG = { mock: /[?&]mock=1/.test(location.search) };
 /* Claude 미리보기 화면 안에서 열렸는지: 녹음이 막혀 있어서 발음 채점은 예시 결과로, 서술형 채점은 Claude 가 대신 함 */
 const Host = { inArtifact: typeof window.claude?.use === 'function', sample: null };
-const demoPron = () => Host.inArtifact && !apiKey() && !EJ_DEBUG.mock;
+const demoPron = () => Host.inArtifact && !EJ_DEBUG.mock;   // Claude 화면은 녹음이 막혀 있어서 키가 있어도 예시 결과
 /* 테스트 주소(Netlify 미리보기)나 Claude 미리보기에서는 선생님 미리보기가 자동으로 켜짐 */
 const AUTO_PREVIEW = Host.inArtifact || /^deploy-preview-|--/.test(location.hostname) || location.protocol === 'file:';
 
