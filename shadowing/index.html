@@ -690,56 +690,39 @@ function step1(a, p, el) {
   $('next').onclick = () => finishStep(a, p, 1);
 }
 
-/* 2단계: 한 문장씩 따라 말하기 (1회차 전체 → 틀린 문장만 2회차) → 혼자 읽기 */
+/* 2단계: 한 문장씩 따라 말하기 → 바로 채점 → 틀리면 색깔 보고 한 번 더 (문장마다 최대 2번) → 혼자 읽기 */
+const MAX_TRY = 2;
+const sentDone = t => !!t && (t.some(x => !x.issues.length) || t.length >= MAX_TRY);
 function step2(a, p, el) {
   if (demoPron()) setTimeout(() => { if ($('stage') === el && !el.querySelector('.demo')) el.insertAdjacentHTML('afterbegin', '<p class="notice demo">📌 Claude 미리보기 화면에서는 녹음이 막혀 있어요. 그래서 따라 말하기 채점은 <b>화면이 어떻게 보이는지 보여주는 예시 결과</b>예요. 실제 발음 채점은 Netlify 앱에서 녹음으로 해요.</p>'); }, 0);
-  const sh = p.sh, n = a.sentences.length;
-  const redo = sh.r1 ? sh.r1.res.filter(r => r.issues.length).map(r => r.i) : [];
-  const phase = view.sub.phase
-    || (!sh.r1 ? 'rec1' : (redo.length && !sh.r2) ? 'res1' : 'solo');
-  view.sub.phase = phase;
-  if (phase === 'rec1') return recRound(a, p, el, 1, [...Array(n).keys()]);
-  if (phase === 'rec2') return recRound(a, p, el, 2, redo);
-  if (phase === 'res1') return roundResult(a, p, el, 1);
-  return soloStage(a, p, el);
+  p.sh.s ||= {};
+  const n = a.sentences.length;
+  if (view.sub.phase === 'solo') return soloStage(a, p, el);
+  if (view.sub.phase === 'sum') return sentSummary(a, p, el);
+  let i = view.sub.i ?? [...Array(n).keys()].find(k => !sentDone(p.sh.s[k]));
+  if (i == null) return view.sub.phase = p.solo.best != null ? 'solo' : 'sum', step2(a, p, el);
+  view.sub.i = i;
+  sentStage(a, p, el, i);
 }
-function recRound(a, p, el, round, list) {
-  const lv = LEVELS[a.level], key = a.id + ':' + round;
-  clips[key] ||= {};
-  const store = clips[key];
-  let pos = view.sub.pos ?? list.findIndex(i => !store[i]);
-  if (pos < 0) pos = list.length;
-  view.sub.pos = pos;
-  if (pos >= list.length) {
-    el.innerHTML = `<div class="card"><h3 style="margin-top:0">${round}회차 녹음 끝!</h3><p class="muted">${list.length}문장을 모두 녹음했어요. 이제 AI 선생님이 발음·강세·억양·빠뜨린 단어를 확인해요.</p>
-      <p class="row"><button class="btn g" id="grade">채점 받기</button><button class="btn ghost" id="redoLast">마지막 문장 다시 녹음</button></p><div id="gr"></div></div>`;
-    $('redoLast').onclick = () => { view.sub.pos = list.length - 1; step2(a, p, el); };
-    $('grade').onclick = async () => {
-      $('grade').disabled = true; $('gr').innerHTML = busyHtml('AI 선생님이 듣고 있어요… (10~30초)');
-      const r = await gradePron(a.level, list.map(i => a.sentences[i]), list.map(i => store[i].blob), false);
-      if (!$('gr')) return;
-      if (r.error) { $('grade').disabled = false; $('gr').innerHTML = `<p class="notice err">${esc(r.error)}</p>`; return; }
-      const res = list.map((i, k) => { const c = (r.clips || []).find(x => +x.k === k) || { issues: [] }; const n = tokens(a.sentences[i]).length; const issues = clean(c.issues, n);
-        return { i, issues, comment: String(c.comment || '').slice(0, 120), score: rateOf(issues, n) }; });
-      p.sh['r' + round] = { at: new Date().toISOString(), res }; save();
-      view.sub = { step: 2, phase: round === 1 ? 'res1' : 'res2' };
-      roundResult(a, p, el, round);
-    };
-    return;
-  }
-  const i = list[pos], s = a.sentences[i], has = store[i];
-  el.innerHTML = `<p class="small muted" style="margin:0">따라 말하기 <b>${round}회차</b>${round === 2 ? ' (틀린 문장만 다시)' : ''} · ${pos + 1} / ${list.length}</p>
-    <div class="meter" style="margin:8px 0"><i style="width:${(pos / list.length * 100).toFixed(0)}%"></i></div>
-    ${round === 2 && p.sh.r1 ? `<div class="card" style="margin:10px 0"><div class="small muted">1회차에서 틀린 곳</div><div class="marked">${markedHtml(s, p.sh.r1.res.find(r => r.i === i).issues)}</div>${tipsHtml(s, p.sh.r1.res.find(r => r.i === i).issues)}</div>` : ''}
+function sentStage(a, p, el, i) {
+  const lv = LEVELS[a.level], s = a.sentences[i], n = a.sentences.length;
+  const tries = p.sh.s[i] || [], last = tries[tries.length - 1], done = sentDone(tries);
+  const doneCount = [...Array(n).keys()].filter(k => sentDone(p.sh.s[k])).length;
+  const canTry = !done || (last && last.issues.length && tries.length < MAX_TRY);
+  el.innerHTML = `<p class="small muted" style="margin:0">따라 말하기 · 문장 <b>${i + 1}</b> / ${n} · 문장마다 최대 ${MAX_TRY}번</p>
+    <div class="meter" style="margin:8px 0"><i style="width:${(doneCount / n * 100).toFixed(0)}%"></i></div>
     <div class="sent">${esc(s)}</div>
-    <div class="row"><button class="btn y" id="hear">🔊 듣기</button><button class="btn rec" id="mic" disabled>🎤 따라 말하기</button><span class="lvl hidden" id="lvl"><i style="width:0"></i></span></div>
-    <div id="res" style="margin-top:12px">${has ? `<p class="row"><span>✅ 녹음했어요</span><button class="btn ghost sm" id="play">▶ 내 목소리 듣기</button></p>` : ''}</div>
-    <p class="row" style="margin-top:12px">${pos > 0 ? '<button class="btn ghost" id="prev">← 이전</button>' : ''}<button class="btn g" id="nx" ${has ? '' : 'disabled'}>${pos + 1 < list.length ? '다음 문장 →' : '녹음 끝내기 →'}</button></p>`;
-  const hear = async () => { $('hear').disabled = true; await speakList([s], lv.rate); if (!$('hear')) return; $('hear').disabled = false; $('mic').disabled = false; };
+    <div class="row"><button class="btn y" id="hear">🔊 듣기</button>
+      <button class="btn rec" id="mic" ${canTry ? 'disabled' : 'disabled style="display:none"'}>🎤 ${tries.length ? '한 번 더 따라 말하기' : '따라 말하기'}</button>
+      <span class="lvl hidden" id="lvl"><i style="width:0"></i></span></div>
+    <div id="res" style="margin-top:12px">${last ? resultCard(s, last, tries.length) : '<p class="small muted">먼저 듣고, 🎤를 눌러 똑같이 따라 말해요. 말을 멈추면 자동으로 채점돼요.</p>'}</div>
+    <p class="row" style="margin-top:12px">${i > 0 ? '<button class="btn ghost" id="prev">← 이전 문장</button>' : ''}
+      ${done ? `<button class="btn g" id="nx">${i + 1 < n ? '다음 문장 →' : '결과 모아 보기 →'}</button>` : ''}</p>`;
+  const hear = async () => { $('hear').disabled = true; await speakList([s], lv.rate); if (!$('hear')) return; $('hear').disabled = false; if (canTry) $('mic').disabled = false; };
   $('hear').onclick = hear;
-  if ($('play')) $('play').onclick = () => { const au = new Audio(URL.createObjectURL(has.blob)); au.play().catch(() => {}); };
-  if ($('prev')) $('prev').onclick = () => { view.sub.pos = pos - 1; step2(a, p, el); };
-  $('nx').onclick = () => { view.sub.pos = pos + 1; step2(a, p, el); };
+  if ($('prev')) $('prev').onclick = () => { stopAll(); view.sub.i = i - 1; step2(a, p, el); };
+  if ($('nx')) $('nx').onclick = () => { stopAll(); const nxt = [...Array(n).keys()].find(k => k > i && !sentDone(p.sh.s[k])) ?? [...Array(n).keys()].find(k => !sentDone(p.sh.s[k]));
+    if (nxt == null) { view.sub = { step: 2, phase: 'sum' }; } else view.sub.i = nxt; step2(a, p, el); scrollTo(0, 0); };
   $('mic').onclick = async () => {
     if (Rec.busy) return Rec.busy.stop();
     stopSpeak();
@@ -747,29 +730,55 @@ function recRound(a, p, el, round, list) {
     try { r = await record({ auto: true, maxMs: 20000, onLevel: v => { const b = $('lvl')?.firstChild; if (b) b.style.width = (v * 100) + '%'; } }); }
     catch (e) { $('res').innerHTML = `<p class="notice err">${esc(recError(e.code))}</p>`; return; }
     $('mic').classList.add('on'); $('mic').textContent = '■ 다 말했어요'; $('lvl').classList.remove('hidden');
-    $('res').innerHTML = '<p class="muted">녹음 중… 문장을 소리 내어 따라 말해 보세요. 말을 멈추면 자동으로 끝나요.</p>';
+    $('res').innerHTML = '<p class="muted">녹음 중… 따라 말해 보세요. 말을 멈추면 자동으로 끝나요.</p>';
     const out = await r.done;
     if (!$('mic')) return;
-    if (!out.spoke) { $('mic').classList.remove('on'); $('mic').textContent = '🎤 다시 말하기'; $('lvl').classList.add('hidden'); $('res').innerHTML = '<p class="notice">목소리가 거의 안 들렸어요. 마이크 가까이에서 다시 말해 보세요.</p>'; return; }
-    store[i] = { blob: out.blob };
-    step2(a, p, el);
+    $('mic').classList.remove('on'); $('lvl').classList.add('hidden');
+    if (!out.spoke) { $('mic').textContent = '🎤 다시 따라 말하기'; $('res').innerHTML = '<p class="notice">목소리가 거의 안 들렸어요. 마이크 가까이에서 다시 말해 보세요.</p>'; return; }
+    gradeSentence(a, p, el, i, out.blob);
   };
-  if (db.preview) { const b = document.createElement('button'); b.className = 'btn ghost sm'; b.textContent = '👩‍🏫 가짜 녹음으로 넘기기';
-    b.onclick = () => { store[i] = { blob: new Blob([], { type: 'audio/wav' }) }; view.sub.pos = pos + 1; step2(a, p, el); }; el.querySelector('.row').append(b); }
-  if (!has) hear(); else $('mic').disabled = false;
+  if (db.preview && !done) { const b = document.createElement('button'); b.className = 'btn ghost sm'; b.textContent = '👩‍🏫 가짜 녹음으로 넘기기';
+    b.onclick = () => { stopAll(); (p.sh.s[i] ||= []).push({ issues: [], score: null, skipped: true }); save(); sentStage(a, p, el, i); }; el.querySelector('.row').append(b); }
+  if (!tries.length) hear(); else if (canTry) $('mic').disabled = false;
 }
-function roundResult(a, p, el, round) {
-  const r = p.sh['r' + round], bad = r.res.filter(x => x.issues.length);
-  const avg = Math.round(r.res.reduce((s, x) => s + x.score, 0) / r.res.length);
-  const nextIsR2 = round === 1 && bad.length;
-  el.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><div><div class="small muted">${round}회차 평균</div><span class="big">${avg}%</span></div>
-      <div style="text-align:right">${bad.length ? `<b>${bad.length}문장</b>에 고칠 곳이 있어요` : '<b>모든 문장 통과!</b> 🌟'}</div></div>
+async function gradeSentence(a, p, el, i, blob) {
+  const s = a.sentences[i];
+  $('mic').disabled = true; $('hear').disabled = true;
+  $('res').innerHTML = busyHtml('AI 선생님이 듣고 있어요… (5~15초)');
+  const r = await gradePron(a.level, [s], [blob], false);
+  if (!$('res') || view.sub.i !== i) return;
+  if (r.error) {
+    $('res').innerHTML = `<p class="notice err">${esc(r.error)}</p><p><button class="btn y" id="regrade">다시 채점하기</button></p>`;
+    $('hear').disabled = false; $('mic').disabled = false; $('mic').textContent = '🎤 다시 따라 말하기';
+    $('regrade').onclick = () => gradeSentence(a, p, el, i, blob);
+    return;
+  }
+  const n = tokens(s).length, c = (r.clips || [])[0] || {}, issues = clean(c.issues, n);
+  (p.sh.s[i] ||= []).push({ issues, score: rateOf(issues, n), comment: String(c.comment || '').slice(0, 120) });
+  save(); sentStage(a, p, el, i);
+}
+function resultCard(s, t, nTry) {
+  if (t.skipped) return '<p class="notice">👩‍🏫 미리보기로 넘긴 문장이에요.</p>';
+  const ok = !t.issues.length;
+  return `<div class="card"><div class="row" style="justify-content:space-between"><span class="small muted">${nTry}번째 따라 말하기</span>
+      <span class="big" style="font-size:36px;color:${ok ? 'var(--ok)' : 'var(--brown)'}">${t.score}%</span></div>
+    <div class="marked">${markedHtml(s, t.issues)}</div>
+    ${ok ? '<p style="margin:6px 0 0"><b>완벽해요! 🌟</b> 다음 문장으로 가요.</p>' : `${legendHtml()}${tipsHtml(s, t.issues)}
+      <p style="margin:8px 0 0"><b>${nTry < MAX_TRY ? '색깔 단어를 보고, 다시 듣고, 한 번 더 따라 말해요.' : '좋아요! 색깔 단어는 혼자 읽기에서 조심해서 읽어요.'}</b></p>`}
+    ${t.comment ? `<p class="small muted" style="margin:6px 0 0">💬 ${esc(t.comment)}</p>` : ''}</div>`;
+}
+function sentSummary(a, p, el) {
+  const n = a.sentences.length, rows = [...Array(n).keys()].map(i => ({ i, t: p.sh.s[i] || [] }));
+  const first = rows.map(r => r.t[0]?.score).filter(x => x != null), lastS = rows.map(r => r.t[r.t.length - 1]?.score).filter(x => x != null);
+  const avg = v => v.length ? Math.round(v.reduce((x, y) => x + y, 0) / v.length) : '-';
+  el.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><div><div class="small muted">따라 말하기 평균</div><span class="big">${avg(lastS)}%</span></div>
+      <div style="text-align:right" class="small">처음 ${avg(first)}% → 마지막 ${avg(lastS)}%<br>다시 한 문장 ${rows.filter(r => r.t.length > 1).length}개</div></div>
       ${legendHtml()}<p class="small muted" style="margin:0">색깔 단어를 누르면 무엇이 틀렸는지 보여요.</p></div>
-    <div class="card" style="margin-top:12px">${r.res.map(x => `<div class="sres"><div class="row" style="justify-content:space-between"><span class="small muted">문장 ${x.i + 1}</span><b>${x.score}%${x.issues.length ? '' : ' ✓'}</b></div>
-      <div class="marked">${markedHtml(a.sentences[x.i], x.issues)}</div>${tipsHtml(a.sentences[x.i], x.issues)}${x.comment ? `<p class="small muted" style="margin:6px 0 0">💬 ${esc(x.comment)}</p>` : ''}</div>`).join('')}</div>
-    <p class="row" style="margin-top:16px">${nextIsR2 ? `<button class="btn g" id="go2">틀린 ${bad.length}문장 다시 따라하기 →</button>` : '<button class="btn g" id="goSolo">혼자 읽기로 →</button>'}</p>`;
-  if ($('go2')) $('go2').onclick = () => { delete clips[a.id + ':2']; view.sub = { step: 2, phase: 'rec2' }; step2(a, p, el); scrollTo(0, 0); };
-  if ($('goSolo')) $('goSolo').onclick = () => { view.sub = { step: 2, phase: 'solo' }; step2(a, p, el); scrollTo(0, 0); };
+    <div class="card" style="margin-top:12px">${rows.map(({ i, t }) => { const l = t[t.length - 1]; if (!l) return '';
+      return `<div class="sres"><div class="row" style="justify-content:space-between"><span class="small muted">문장 ${i + 1}${t.length > 1 ? ` · 1번째 ${t[0].score ?? '-'}%` : ''}</span><b>${l.score ?? '-'}%${l.issues.length ? '' : ' ✓'}</b></div>
+        <div class="marked">${markedHtml(a.sentences[i], l.issues)}</div>${tipsHtml(a.sentences[i], l.issues)}</div>`; }).join('')}</div>
+    <p class="row" style="margin-top:16px"><button class="btn g" id="goSolo">혼자 읽기로 →</button></p>`;
+  $('goSolo').onclick = () => { view.sub = { step: 2, phase: 'solo' }; step2(a, p, el); scrollTo(0, 0); };
 }
 function prevSolo(aid) {
   const h = (me().history || []).filter(x => x.aid !== aid && x.date < today()).sort((x, y) => x.date < y.date ? 1 : -1);
@@ -778,9 +787,10 @@ function prevSolo(aid) {
 function soloStage(a, p, el) {
   const prev = prevSolo(a.id), best = p.solo.best, full = a.sentences.join(' ');
   const tries = p.solo.tries.length, last = p.solo.last;
-  const rs = ['r1', 'r2'].filter(k => p.sh[k]).map(k => `${k === 'r1' ? '1' : '2'}회차 ${Math.round(p.sh[k].res.reduce((s, x) => s + x.score, 0) / p.sh[k].res.length)}%`).join(' · ');
+  const sc = Object.values(p.sh.s || {}).map(t => t[t.length - 1]?.score).filter(x => x != null);
+  const rs = sc.length ? `평균 ${Math.round(sc.reduce((x, y) => x + y, 0) / sc.length)}%` : '';
   el.innerHTML = `<div class="card" style="margin-bottom:12px"><b>따라 말하기 완료!</b> <span class="muted small">${rs}</span>
-      ${p.sh.r1 ? '<button class="btn ghost sm" id="seeR" style="margin-left:8px">결과 다시 보기</button>' : ''}</div>
+      ${sc.length ? '<button class="btn ghost sm" id="seeR" style="margin-left:8px">문장별 결과 보기</button>' : ''}</div>
     <h2 style="margin-top:0">혼자 읽기</h2>
     <p class="muted" style="margin-top:-4px">이제 소리 없이 처음부터 끝까지 혼자 읽어요. 다 읽으면 <b>다 읽었어요</b>를 눌러요. (하루 ${SOLO_MAX}번까지)
       ${prev != null ? `<br>지난번 쉐도잉율 <b>${prev}%</b> → 오늘 ${PASS}% 이상 또는 <b>${Math.min(prev + JUMP, 100)}%</b> 이상이면 도장!` : `<br>${PASS}% 이상이면 도장과 폭죽!`}</p>
@@ -791,7 +801,7 @@ function soloStage(a, p, el) {
     ${last ? `<div class="card" style="margin-top:12px">${legendHtml()}${tipsHtml(full, last.issues) || '<p>틀린 곳이 없어요! 🌟</p>'}</div>` : ''}
     ${nextBtn(best != null || db.preview)}`;
   if (last) $('res').innerHTML = soloSummary(last, prev);
-  if ($('seeR')) $('seeR').onclick = () => { view.sub = { step: 2, phase: p.sh.r2 ? 'res2' : 'res1' }; roundResult(a, p, el, p.sh.r2 ? 2 : 1); };
+  if ($('seeR')) $('seeR').onclick = () => { view.sub = { step: 2, phase: 'sum' }; step2(a, p, el); };
   $('mic').onclick = async () => {
     if (Rec.busy) return Rec.busy.stop();
     stopSpeak();
