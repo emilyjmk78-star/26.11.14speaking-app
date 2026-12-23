@@ -99,6 +99,15 @@ button.wd{font:inherit;cursor:pointer}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:4px}
 .sres{padding:12px 0;border-bottom:1px solid var(--line)}
 .sres:last-child{border-bottom:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{min-width:34px;height:34px;border-radius:10px;border:2px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;position:relative;padding:0 6px}
+.chip sup{font-size:10px;margin-left:1px}
+.chip.cur{border-color:var(--brown);color:var(--brown)}
+.chip.ok,.chip.done-err{background:#e3f4e8;border-color:#7cc795;color:#1d6b38}
+.chip.done-err{background:#fff4d6;border-color:#e6b84a;color:#7a5a00}
+.chip.retry,.chip.fail{background:#fde4e4;border-color:#e58a8a;color:#a12a2a}
+.chip.pend{background:#eef2ff;border-color:#9fb0f0;color:#3446a8;animation:pl 1.2s infinite}
+@keyframes pl{50%{opacity:.55}}
 .scores{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));margin:10px 0}
 .scores div{background:var(--ysoft);border-radius:12px;padding:8px 10px;font-size:13px}
 .scores b{display:block;font-size:22px}
@@ -748,36 +757,76 @@ function step1(a, p, el) {
 /* 2단계: 한 문장씩 따라 말하기 → 바로 채점 → 틀리면 색깔 보고 한 번 더 (문장마다 최대 2번) → 혼자 읽기 */
 const MAX_TRY = 2;
 const sentDone = t => !!t && (t.some(x => !x.issues.length) || t.length >= MAX_TRY);
+/* 채점은 뒤에서 진행: 학생은 기다리지 않고 다음 문장으로 넘어가요 */
+const PEND = {};
+const pk = (a, i) => a.id + ':' + i;
+function sentState(a, p, i) {
+  const t = p.sh.s[i] || [], pd = PEND[pk(a, i)];
+  if (pd && !pd.err) return 'pend';
+  if (pd && pd.err) return 'fail';
+  if (!t.length) return 'new';
+  if (sentDone(t)) return t[t.length - 1].issues.length ? 'done-err' : 'ok';
+  return 'retry';                                   // 틀린 곳이 있고 아직 2번 안 함
+}
+function nextSentence(a, p, from) {
+  const n = a.sentences.length, ks = [...Array(n).keys()], st = k => sentState(a, p, k);
+  return ks.find(k => k > from && st(k) === 'new') ?? ks.find(k => st(k) === 'new')
+    ?? ks.find(k => st(k) === 'fail') ?? ks.find(k => st(k) === 'retry') ?? null;
+}
 function step2(a, p, el) {
   if (demoPron()) setTimeout(() => { if ($('stage') === el && !el.querySelector('.demo')) el.insertAdjacentHTML('afterbegin', '<p class="notice demo">📌 Claude 미리보기 화면에서는 녹음이 막혀 있어요. 그래서 따라 말하기 채점은 <b>화면이 어떻게 보이는지 보여주는 예시 결과</b>예요. 실제 발음 채점은 Netlify 앱에서 녹음으로 해요.</p>'); }, 0);
   p.sh.s ||= {};
-  const n = a.sentences.length;
   if (view.sub.phase === 'solo') return soloStage(a, p, el);
   if (view.sub.phase === 'sum') return sentSummary(a, p, el);
-  let i = view.sub.i ?? [...Array(n).keys()].find(k => !sentDone(p.sh.s[k]));
-  if (i == null) return view.sub.phase = p.solo.best != null ? 'solo' : 'sum', step2(a, p, el);
+  if (view.sub.phase === 'wait') return waitStage(a, p, el);
+  let i = view.sub.i ?? nextSentence(a, p, -1);
+  if (i == null) {
+    const pend = a.sentences.some((_, k) => sentState(a, p, k) === 'pend');
+    view.sub.phase = pend ? 'wait' : (p.solo.best != null ? 'solo' : 'sum'); return step2(a, p, el);
+  }
   view.sub.i = i;
   sentStage(a, p, el, i);
 }
+function chipsHtml(a, p, cur) {
+  const ic = { ok: '✓', 'done-err': '✓', retry: '!', pend: '…', fail: '!', new: '' };
+  return `<div class="chips">${a.sentences.map((_, k) => { const s = sentState(a, p, k);
+    return `<button class="chip ${s} ${k === cur ? 'cur' : ''}" data-k="${k}" title="문장 ${k + 1}">${k + 1}${ic[s] ? '<sup>' + ic[s] + '</sup>' : ''}</button>`; }).join('')}</div>`;
+}
+function goNext(a, p, el, i) {
+  stopAll();
+  const nx = nextSentence(a, p, i);
+  if (nx == null) view.sub = { step: 2, phase: a.sentences.some((_, k) => sentState(a, p, k) === 'pend') ? 'wait' : 'sum' };
+  else view.sub.i = nx;
+  step2(a, p, el); scrollTo(0, 0);
+}
 function sentStage(a, p, el, i) {
   const lv = LEVELS[a.level], s = a.sentences[i], n = a.sentences.length;
-  const tries = p.sh.s[i] || [], last = tries[tries.length - 1], done = sentDone(tries);
+  const tries = p.sh.s[i] || [], last = tries[tries.length - 1], st = sentState(a, p, i);
+  const canTry = st === 'new' || st === 'retry' || st === 'fail';
   const doneCount = [...Array(n).keys()].filter(k => sentDone(p.sh.s[k])).length;
-  const canTry = !done || (last && last.issues.length && tries.length < MAX_TRY);
+  const pd = PEND[pk(a, i)];
+  const resHtml = st === 'pend' ? `<div class="notice">⏳ AI 선생님이 채점하고 있어요… <b id="pSec">${Math.round((Date.now() - pd.t0) / 1000)}초</b><br><b>기다리지 말고 다음 문장으로 가도 돼요.</b> 결과는 위 번호에 표시되고, 틀린 문장은 마지막에 한 번 더 해요.</div>`
+    : st === 'fail' ? `<p class="notice err">${esc(pd.err)} 🎤를 눌러 다시 따라 말해 주세요.</p>`
+    : last ? resultCard(s, last, tries.length)
+    : '<p class="small muted">먼저 듣고, 🎤를 눌러 똑같이 따라 말해요. 말을 멈추면 바로 다음 문장으로 갈 수 있어요.</p>';
+  const showNext = st === 'pend' || st === 'ok' || st === 'done-err';
   el.innerHTML = `<p class="small muted" style="margin:0">따라 말하기 · 문장 <b>${i + 1}</b> / ${n} · 문장마다 최대 ${MAX_TRY}번</p>
     <div class="meter" style="margin:8px 0"><i style="width:${(doneCount / n * 100).toFixed(0)}%"></i></div>
+    ${chipsHtml(a, p, i)}
+    ${st === 'retry' ? '<p class="small" style="margin:8px 0 0"><b>2번째 따라 말하기예요.</b> 색깔 단어를 보고 다시 들은 뒤 따라 말해요.</p>' : ''}
     <div class="sent">${esc(s)}</div>
     <div class="row"><button class="btn y" id="hear">🔊 듣기</button>
-      <button class="btn rec" id="mic" ${canTry ? 'disabled' : 'disabled style="display:none"'}>🎤 ${tries.length ? '한 번 더 따라 말하기' : '따라 말하기'}</button>
+      <button class="btn rec" id="mic" ${canTry ? 'disabled' : 'disabled style="display:none"'}>🎤 ${tries.length || st === 'fail' ? '다시 따라 말하기' : '따라 말하기'}</button>
       <span class="lvl hidden" id="lvl"><i style="width:0"></i></span></div>
-    <div id="res" style="margin-top:12px">${last ? resultCard(s, last, tries.length) : '<p class="small muted">먼저 듣고, 🎤를 눌러 똑같이 따라 말해요. 말을 멈추면 자동으로 채점돼요.</p>'}</div>
+    <div id="res" style="margin-top:12px">${resHtml}</div>
     <p class="row" style="margin-top:12px">${i > 0 ? '<button class="btn ghost" id="prev">← 이전 문장</button>' : ''}
-      ${done ? `<button class="btn g" id="nx">${i + 1 < n ? '다음 문장 →' : '결과 모아 보기 →'}</button>` : ''}</p>`;
+      <button class="btn g ${showNext ? '' : 'hidden'}" id="nx">${nextSentence(a, p, i) == null ? '결과 모아 보기 →' : '다음 문장 →'}</button></p>`;
+  if (st === 'pend') { const tk = setInterval(() => { const e = $('pSec'); if (!e) return clearInterval(tk); e.textContent = Math.round((Date.now() - pd.t0) / 1000) + '초'; }, 1000); }
+  el.querySelectorAll('.chip').forEach(b => b.onclick = () => { stopAll(); view.sub.i = +b.dataset.k; step2(a, p, el); });
   const hear = async () => { $('hear').disabled = true; await speakList([s], lv.rate); if (!$('hear')) return; $('hear').disabled = false; if (canTry) $('mic').disabled = false; };
   $('hear').onclick = hear;
   if ($('prev')) $('prev').onclick = () => { stopAll(); view.sub.i = i - 1; step2(a, p, el); };
-  if ($('nx')) $('nx').onclick = () => { stopAll(); const nxt = [...Array(n).keys()].find(k => k > i && !sentDone(p.sh.s[k])) ?? [...Array(n).keys()].find(k => !sentDone(p.sh.s[k]));
-    if (nxt == null) { view.sub = { step: 2, phase: 'sum' }; } else view.sub.i = nxt; step2(a, p, el); scrollTo(0, 0); };
+  $('nx').onclick = () => goNext(a, p, el, i);
   $('mic').onclick = async () => {
     if (Rec.busy) return Rec.busy.stop();
     stopSpeak();
@@ -790,30 +839,43 @@ function sentStage(a, p, el, i) {
     if (!$('mic')) return;
     $('mic').classList.remove('on'); $('lvl').classList.add('hidden');
     if (!out.spoke) { $('mic').textContent = '🎤 다시 따라 말하기'; $('res').innerHTML = '<p class="notice">목소리가 거의 안 들렸어요. 마이크 가까이에서 다시 말해 보세요.</p>'; return; }
-    gradeSentence(a, p, el, i, out.blob);
+    gradeSentence(a, p, i, out.blob);
+    sentStage(a, p, el, i);
   };
-  if (db.preview && !done) { const b = document.createElement('button'); b.className = 'btn ghost sm'; b.textContent = '👩‍🏫 가짜 녹음으로 넘기기';
-    b.onclick = () => { stopAll(); (p.sh.s[i] ||= []).push({ issues: [], score: null, skipped: true }); save(); sentStage(a, p, el, i); }; el.querySelector('.row').append(b); }
-  if (!tries.length) hear(); else if (canTry) $('mic').disabled = false;
+  if (db.preview && canTry) { const b = document.createElement('button'); b.className = 'btn ghost sm'; b.textContent = '👩‍🏫 가짜 녹음으로 넘기기';
+    b.onclick = () => { stopAll(); (p.sh.s[i] ||= []).push({ issues: [], score: null, skipped: true }); save(); goNext(a, p, el, i); }; el.querySelector('.row').append(b); }
+  if (st === 'new') hear(); else if (canTry) $('mic').disabled = false;
 }
-async function gradeSentence(a, p, el, i, blob) {
-  const s = a.sentences[i];
-  $('mic').disabled = true; $('hear').disabled = true;
-  const t0 = Date.now();
-  $('res').innerHTML = busyHtml('AI 선생님이 듣고 있어요…') ; const msg = $('res').querySelector('.notice');
-  const tick = setInterval(() => { if (msg.isConnected) msg.lastChild.textContent = ` AI 선생님이 듣고 있어요… ${Math.round((Date.now() - t0) / 1000)}초`; else clearInterval(tick); }, 1000);
+/* 뒤에서 채점 → 끝나면 지금 보고 있는 화면만 새로 그림 */
+async function gradeSentence(a, p, i, blob) {
+  const key = pk(a, i), s = a.sentences[i];
+  PEND[key] = { t0: Date.now() };
   const r = await gradePron(a.level, [s], [blob], false);
-  clearInterval(tick);
-  if (!$('res') || view.sub.i !== i) return;
-  if (r.error) {
-    $('res').innerHTML = `<p class="notice err">${esc(r.error)}</p><p><button class="btn y" id="regrade">다시 채점하기</button></p>`;
-    $('hear').disabled = false; $('mic').disabled = false; $('mic').textContent = '🎤 다시 따라 말하기';
-    $('regrade').onclick = () => gradeSentence(a, p, el, i, blob);
+  if (r.error) PEND[key] = { err: r.error };
+  else {
+    delete PEND[key];
+    const n = tokens(s).length, c = (r.clips || [])[0] || {}, issues = addSkips(s, c.transcript, clean(c.issues, n));
+    (p.sh.s[i] ||= []).push({ issues, score: rateOf(issues, n), comment: String(c.comment || '').slice(0, 120), meta: r._meta ? { ms: r._meta.ms + (r._prep || 0), log: r._meta.log, prep: r._prep || 0 } : null });
+    save();
+  }
+  if (view.name !== 'lesson' || view.aid !== a.id || view.sub.step !== 2 || !$('stage')) return;
+  if (Rec.busy) { // 다른 문장을 녹음 중이면 번호만 바꿈
+    const c = document.querySelector(`.chip[data-k="${i}"]`); if (c) c.outerHTML = chipsHtml(a, p, view.sub.i).match(new RegExp(`<button class="chip[^>]*data-k="${i}"[\\s\\S]*?</button>`))[0];
     return;
   }
-  const n = tokens(s).length, c = (r.clips || [])[0] || {}, issues = addSkips(s, c.transcript, clean(c.issues, n));
-  (p.sh.s[i] ||= []).push({ issues, score: rateOf(issues, n), comment: String(c.comment || '').slice(0, 120), meta: r._meta ? { ms: r._meta.ms + (r._prep || 0), log: r._meta.log, prep: r._prep || 0 } : null });
-  save(); sentStage(a, p, el, i);
+  if (view.sub.phase === 'wait' || view.sub.i === i) return step2(a, p, $('stage'));
+  const c = document.querySelector(`.chip[data-k="${i}"]`);
+  if (c) { c.outerHTML = chipsHtml(a, p, view.sub.i).match(new RegExp(`<button class="chip[^>]*data-k="${i}"[\\s\\S]*?</button>`))[0];
+    const nb = document.querySelector(`.chip[data-k="${i}"]`); nb.onclick = () => { stopAll(); view.sub.i = i; step2(a, p, $('stage')); }; }
+  const t = p.sh.s[i]?.at(-1);
+  if (r.error) toast(`문장 ${i + 1} 채점이 안 됐어요. 번호 ${i + 1}을 눌러 다시 해 주세요.`);
+  else if (t && t.issues.length && p.sh.s[i].length < MAX_TRY) toast(`문장 ${i + 1}: ${t.score}% — 마지막에 한 번 더 해요`);
+}
+function waitStage(a, p, el) {
+  const left = a.sentences.filter((_, k) => sentState(a, p, k) === 'pend').length;
+  if (!left) { view.sub = { step: 2 }; return step2(a, p, el); }
+  el.innerHTML = `${chipsHtml(a, p, -1)}<div class="notice" style="margin-top:12px">⏳ 마지막 채점 ${left}개를 기다리고 있어요… 끝나면 자동으로 넘어가요.</div>`;
+  el.querySelectorAll('.chip').forEach(b => b.onclick = () => { stopAll(); view.sub = { step: 2, i: +b.dataset.k }; step2(a, p, el); });
 }
 function resultCard(s, t, nTry) {
   if (t.skipped) return '<p class="notice">👩‍🏫 미리보기로 넘긴 문장이에요.</p>';
