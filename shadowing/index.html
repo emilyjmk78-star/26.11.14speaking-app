@@ -174,7 +174,7 @@ const ERR = {
   into:   { ko: '억양(인토네이션)', c: 'var(--e-into)', w: 1 }
 };
 const ERR_ORDER = ['skip', 'pron', 'stress', 'into'];
-const AI_CFG = { primary: 'gemini-3.8-flash', fallback: 'gemini-3.5-flash-lite', base: 'https://generativelanguage.googleapis.com/v1beta/models/', thinking: { 'gemini-3.8-flash': 'low' }, timeout: 90000 };
+const AI_CFG = { primary: 'gemini-3.8-flash', fallback: 'gemini-3.5-flash-lite', base: 'https://generativelanguage.googleapis.com/v1beta/models/', thinking: { 'gemini-3.8-flash': 'low' }, timeout: 60000 };
 const W = window.SHADOW_WEEK;
 const KEY = 'ejshadow.v1';
 const AI_KEY = 'ej_speaking_apiKey';            // 기존 말하기 앱과 같은 키를 함께 씀
@@ -229,9 +229,11 @@ function models() {
   return [(st.modelPrimary || '').trim() || AI_CFG.primary, (st.modelFallback || '').trim() || AI_CFG.fallback];
 }
 const aiReady = () => EJ_DEBUG.mock || !!apiKey() || Host.inArtifact;
-async function geminiOnce(model, parts, useThinking) {
+/* 생각(thinking) 수준: 아무것도 안 보내면 모델이 '깊게 생각하기'로 돌아가서 매우 느려져요. 그래서 항상 가장 낮게 보냄 */
+const thinkFor = model => AI_CFG.thinking[model] || 'minimal';
+async function geminiOnce(model, parts, level) {
   const gc = { temperature: 0.2, responseMimeType: 'application/json' };
-  if (useThinking && AI_CFG.thinking[model]) gc.thinkingConfig = { thinkingLevel: AI_CFG.thinking[model] };
+  if (level) gc.thinkingConfig = { thinkingLevel: level };
   const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), AI_CFG.timeout);
   try {
     const res = await fetch(AI_CFG.base + encodeURIComponent(model) + ':generateContent', {
@@ -270,14 +272,26 @@ async function askAI(parts, mockFn, opts = {}) {
   if (!apiKey()) return { error: 'AI 키가 없어요. 선생님 설정에서 Gemini 키를 넣어 주세요.' };
   let [m1, m2] = models();
   if (opts.fast) [m1, m2] = [m2, m1];                       // 빠른 채점: 가벼운 모델 먼저
-  let r = await geminiOnce(m1, parts, !opts.fast);
-  if (r.status === 400 && /think/i.test(JSON.stringify(r.data || ''))) r = await geminiOnce(m1, parts, false);
-  if (!r.ok && (r.status === 429 || r.status >= 500 || r.status === 0 || r.status === 404) && m2 && m2 !== m1) r = await geminiOnce(m2, parts, false);
-  if (!r.ok) return { error: aiError(r) };
-  const j = parseJSON(r.data);
-  if (j) return j;
-  const r2 = await geminiOnce(m1, parts, false); const j2 = r2.ok && parseJSON(r2.data);
-  return j2 || { error: 'AI 답을 읽지 못했어요. 다시 해 주세요.' };
+  const t0 = performance.now(), log = [];
+  /* 한 모델에 보내기: 생각 수준을 모델이 거부하면 low → 생략 순서로 다시 */
+  const call = async m => {
+    let lv = thinkFor(m), r;
+    for (const next of [lv, lv === 'minimal' ? 'low' : null, null]) {
+      if (next === undefined) continue;
+      const t = performance.now(); r = await geminiOnce(m, parts, next);
+      log.push(`${m.replace(/^gemini-/, '')}${next ? '/' + next : ''} ${((performance.now() - t) / 1000).toFixed(1)}초${r.ok ? '' : ' (' + r.status + ')'}`);
+      if (!(r.status === 400 && /think/i.test(JSON.stringify(r.data || '')))) break;
+    }
+    return r;
+  };
+  let r = await call(m1), used = m1;
+  if (!r.ok && (r.status === 429 || r.status >= 500 || r.status === 0 || r.status === 404) && m2 && m2 !== m1) { r = await call(m2); used = m2; }
+  const meta = () => ({ ms: Math.round(performance.now() - t0), log: log.join(' → ') });
+  if (!r.ok) return { error: aiError(r), _meta: meta() };
+  let j = parseJSON(r.data);
+  if (!j) { const r2 = await call(used); j = r2.ok && parseJSON(r2.data); }
+  if (j && typeof j === 'object') { j._meta = meta(); return j; }
+  return { error: 'AI 답을 읽지 못했어요. 다시 해 주세요.', _meta: meta() };
 }
 
 /* ---- 발음 채점 프롬프트 ---- */
@@ -460,14 +474,16 @@ async function toWavB64(blob) {
 }
 /* 녹음 여러 개 + 문장들을 AI 로 보내 채점 */
 async function gradePron(lv, targets, blobs, solo) {
-  const fast = !solo && !!db.fastGrade;
+  const fast = !solo && db.fastGrade !== false;
   if (EJ_DEBUG.mock || demoPron()) { await new Promise(r => setTimeout(r, 500)); return mockPron(targets, solo); }
   if (!apiKey()) return { error: 'AI 키가 없어요. 선생님 설정에서 Gemini 키를 넣어 주세요.' };
   let audios;
+  const tp = performance.now();
   try { audios = await Promise.all(blobs.map(toWavB64)); } catch { return { error: '녹음 파일을 처리하지 못했어요. 다시 녹음해 주세요.' }; }
+  const prep = Math.round(performance.now() - tp);
   const parts = [{ text: pronPrompt(lv, targets, solo) }];
   audios.forEach((d, k) => { parts.push({ text: `Clip ${k}:` }, { inlineData: { mimeType: 'audio/wav', data: d } }); });
-  return askAI(parts, null, { fast });
+  const res = await askAI(parts, null, { fast }); res._prep = prep; return res;
 }
 /* 문장별 결과 정리 + 쉐도잉율 계산 */
 function clean(issues, n) {
@@ -630,7 +646,7 @@ function renderSettings() {
       <p class="row" style="margin-top:12px"><button class="btn" id="ks">저장</button>${has ? '<button class="btn ghost" id="kd">키 지우기</button>' : ''}</p></div>
     <div class="card" style="margin-top:14px"><h3 style="margin-top:0">문장 채점 속도</h3>
       <p class="small muted">따라 말하기에서 한 문장씩 채점할 때 쓰는 모델이에요. <b>빠르게</b>는 가벼운 모델(${esc(m2)})이라 더 빠르지만, 발음·억양을 조금 덜 꼼꼼하게 잡을 수 있어요. 혼자 읽기와 글 채점은 항상 정확하게 해요.</p>
-      <div class="row"><button class="btn ${db.fastGrade ? 'ghost' : ''}" id="gAcc">정확하게${db.fastGrade ? '' : ' ✓'}</button><button class="btn ${db.fastGrade ? '' : 'ghost'}" id="gFast">빠르게${db.fastGrade ? ' ✓' : ''}</button></div></div>
+      ${(f => `<div class="row"><button class="btn ${f ? 'ghost' : ''}" id="gAcc">정확하게${f ? '' : ' ✓'}</button><button class="btn ${f ? '' : 'ghost'}" id="gFast">빠르게 (기본)${f ? ' ✓' : ''}</button></div>`)(db.fastGrade !== false)}</div>
     <div class="card" style="margin-top:14px"><h3 style="margin-top:0">미리보기 모드</h3>
       <p class="small muted">켜면 모든 날짜의 글이 열리고, 각 단계에 건너뛰기 버튼이 생겨요.</p>
       <button class="btn ghost" id="pv">${db.preview ? '미리보기 끄기' : '👩‍🏫 미리보기 켜기'}</button></div>
@@ -796,7 +812,7 @@ async function gradeSentence(a, p, el, i, blob) {
     return;
   }
   const n = tokens(s).length, c = (r.clips || [])[0] || {}, issues = addSkips(s, c.transcript, clean(c.issues, n));
-  (p.sh.s[i] ||= []).push({ issues, score: rateOf(issues, n), comment: String(c.comment || '').slice(0, 120) });
+  (p.sh.s[i] ||= []).push({ issues, score: rateOf(issues, n), comment: String(c.comment || '').slice(0, 120), meta: r._meta ? { ms: r._meta.ms + (r._prep || 0), log: r._meta.log, prep: r._prep || 0 } : null });
   save(); sentStage(a, p, el, i);
 }
 function resultCard(s, t, nTry) {
@@ -807,7 +823,8 @@ function resultCard(s, t, nTry) {
     <div class="marked">${markedHtml(s, t.issues)}</div>
     ${ok ? '<p style="margin:6px 0 0"><b>완벽해요! 🌟</b> 다음 문장으로 가요.</p>' : `${legendHtml()}${tipsHtml(s, t.issues)}
       <p style="margin:8px 0 0"><b>${nTry < MAX_TRY ? '색깔 단어를 보고, 다시 듣고, 한 번 더 따라 말해요.' : '좋아요! 색깔 단어는 혼자 읽기에서 조심해서 읽어요.'}</b></p>`}
-    ${t.comment ? `<p class="small muted" style="margin:6px 0 0">💬 ${esc(t.comment)}</p>` : ''}</div>`;
+    ${t.comment ? `<p class="small muted" style="margin:6px 0 0">💬 ${esc(t.comment)}</p>` : ''}
+    ${db.preview && t.meta ? `<p class="small muted" style="margin:6px 0 0">⏱ 채점 ${(t.meta.ms / 1000).toFixed(1)}초 (녹음 변환 ${(t.meta.prep / 1000).toFixed(1)}초 · ${esc(t.meta.log)})</p>` : ''}</div>`;
 }
 function sentSummary(a, p, el) {
   const n = a.sentences.length, rows = [...Array(n).keys()].map(i => ({ i, t: p.sh.s[i] || [] }));
