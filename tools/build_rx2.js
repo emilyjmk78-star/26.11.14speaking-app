@@ -7,6 +7,7 @@ let line=lines[li];
 const cut=line.indexOf(', {"id": "rx2_');                       /* rx2 단원은 항상 맨 끝에 있어야 함 */
 if(cut>=0){const rest=JSON.parse('['+line.slice(cut+2).replace(/;\s*$/,''));if(rest.some(u=>u.course!=='rx2'))throw Error('rx2 뒤에 다른 단원이 있어요')
   line=line.slice(0,cut)+'];'}
+line=line.replace(/, \{"id": "rx1_7b".*$/,'];');              /* 예전에 1권에 있던 7B 제거 (맨 끝 단원) */
 const OLD=JSON.parse(line.slice(12).replace(/;\s*$/,''));
 const list=s=>s?s.split(', '):[],die=m=>{throw Error(m)};
 const q2=(s,id)=>{const [t,w]=s.split('|'),p=t.split('*');
@@ -16,7 +17,7 @@ const q3=s=>{const [title,t]=s.split('|'),w=[],part=[];t.split(/\{([^}]+)\}/).fo
 const out=DATA.map(d=>{
   let words,vw;
   if(d.from){
-    const o=OLD.find(u=>u.id===d.from);
+    const o=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data',d.from),'utf8'));
     words=o.words.map((x,i)=>{const w=x.w,p=x.senses[0].p;return{n:d.n+i,w,say:w,senses:[{p,k:d.ko[w]}],rel:[],ph:[],ex:x.ex,def:['('+EN[p]+') '+d.def[w]],syn:list(d.syn[w]),ant:list(d.ant[w]),hl:[w].concat(d.hl[w]?d.hl[w].split(' '):[])}});
     vw=Object.assign({},o.vw,{k:d.id});
   }else{
