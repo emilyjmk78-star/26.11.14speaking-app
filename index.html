@@ -2665,7 +2665,8 @@ function shStudentCard(){
 function shTeacherCard(){
   const el=S.div!=='mid',lvs=el?['low','high']:['mid'];
   {const tk=shTKey();if(tk&&!shAutoDone&&DB.students.length&&DB.students.some(s=>s.uid&&s.aiKey!==tk)){shAutoDone=true;setTimeout(()=>shPushKey(tk).then(([ok])=>{if(ok)render()}),0)}}
-  const list=DB.students.filter(s=>el?(s.shLv==='low'||s.shLv==='high'||!s.shLv):(s.shLv==='mid'||!s.shLv));
+  const lvOf=s=>(S.shWant&&S.shWant[s.uid])||s.shLv;
+  const list=DB.students.filter(s=>{const l=lvOf(s);return el?(l==='low'||l==='high'||!l):(l==='mid'||!l)});
   const k=shKey(),sent=k?DB.students.filter(s=>s.aiKey===k).length:0;
   return '<div class="authbox"><b>📰 쉐도잉 · '+(el?'초등부 (저학년·고학년)':'중등부')+'</b>'
     +'<p class="meta" style="margin:0"><b>처음 한 번만:</b> ① 아래 🔑 칸에 AI 키를 넣고 저장 → ② 학생마다 레벨 버튼을 눌러 정하기. 그다음부터는 학생이 Speaking 메뉴에서 매일 해요.</p>'
@@ -2674,9 +2675,11 @@ function shTeacherCard(){
     +'<p class="meta">Google AI Studio에서 만든 Gemini 키(AIza… 또는 AQ.…)를 한 번만 넣으면, 학생들은 집에서 키 없이 채점을 받아요. 로그인한 학생 기기에서만 쓰여요.</p>'
     +'<div class="acts"><input type="password" id="sh_key" autocomplete="off" placeholder="AIza..." style="flex:1;min-width:180px"><button class="btn main" data-act="shkey">저장</button></div>'
     +(S.shMsg?'<p class="meta">'+esc(S.shMsg)+'</p>':'')+'</details>'
-    +(list.length?'<div class="units">'+list.map(s=>{const sm=s.shadow&&s.shadow.sum;return '<div class="hwrow"><div class="row"><b>'+esc(s.name)+'</b>'
-      +'</div><div class="acts" style="gap:6px">'+(el?[['low','저학년'],['high','고학년'],['mid','중등']]:[['mid','중등'],['low','초등 저학년'],['high','초등 고학년']]).map(x=>'<button class="btn'+(s.shLv===x[0]?' main':'')+'" style="padding:6px 12px;font-size:14px" data-act="shset" data-v="'+s.uid+':'+x[0]+'">'+(s.shLv===x[0]?'✓ ':'')+x[1]+'</button>').join('')+'</div>'
-      +(s.shLv?'':'<p class="meta" style="margin:2px 0">⬆ 레벨을 눌러 정해 주세요'+(el?' (안 정하면 학생이 처음 들어올 때 직접 골라요)':'')+'</p>')
+    +(S.shMsg?'<p class="fb bad" style="margin:0">'+esc(S.shMsg)+'</p>':'')
+    +(list.length?'<div class="units">'+list.map(s=>{const sm=s.shadow&&s.shadow.sum;const cur=(S.shWant&&S.shWant[s.uid])||s.shLv;return '<div class="hwrow"><div class="row"><b>'+esc(s.name)+'</b>'
+      +'</div><div class="acts" style="gap:6px">'+(el?[['low','저학년'],['high','고학년'],['mid','중등']]:[['mid','중등'],['low','초등 저학년'],['high','초등 고학년']]).map(x=>'<button type="button" class="btn'+(cur===x[0]?' main':'')+'" style="padding:6px 12px;font-size:14px" data-act="shset" data-v="'+s.uid+':'+x[0]+'">'+(cur===x[0]?'✓ ':'')+x[1]+'</button>').join('')+'</div>'
+      +(S.shSt&&S.shSt[s.uid]?'<p class="meta" style="margin:2px 0;font-weight:700">'+esc(S.shSt[s.uid])+'</p>':'')
+      +(cur?'':'<p class="meta" style="margin:2px 0">⬆ 레벨을 눌러 정해 주세요'+(el?' (안 정하면 학생이 처음 들어올 때 직접 골라요)':'')+'</p>')
       +'<div class="row">'+shSumHtml(sm)+(s.shadow?'<button class="btn link" data-act="shview" data-v="'+s.uid+'">기록·학부모 리포트</button>':'')+'</div></div>'}).join('')+'</div>':'<p class="meta">학생이 없어요.</p>')
     +'</div>';
 }
@@ -2685,7 +2688,10 @@ function shAct(a,v){
   if(a==='shlv'){const me=stu(S.user.id);me.shLv=v;setDoc(doc(fdb,'users',S.user.uid),{shLv:v},{merge:true}).catch(()=>{});render();return}
   if(a==='shtry'){shOpen({name:'원장 체험',uid:'__T',level:v,levels:S.div==='mid'?['mid']:['low','high'],teacher:true,data:null});return}
   if(a==='shview'){const s=DB.students.find(x=>x.uid===v);if(!s)return;shOpen({name:s.name,uid:s.uid,level:(s.shadow&&s.shadow.level)||s.shLv||'low',teacher:true,readOnly:true,data:s.shadow,view:'records'});return}
-  if(a==='shset'){const q=String(v).split(':'),s=DB.students.find(x=>x.uid===q[0]);if(!s)return;s.shLv=q[1];setDoc(doc(fdb,'users',s.uid),{shLv:q[1]},{merge:true}).catch(e=>{S.shMsg='저장하지 못했어요 ('+((e&&e.code)||'오류')+')';render()});render();return}
+  if(a==='shset'){const q=String(v).split(':'),s=DB.students.find(x=>x.uid===q[0]);if(!s){S.shSt={};S.shSt[q[0]]='❌ 학생을 찾지 못했어요. 새로고침해 주세요.';render();return}
+    const want=q[1];S.shSt=S.shSt||{};S.shSt[s.uid]='저장 중…';S.shWant=S.shWant||{};S.shWant[s.uid]=want;render();
+    setDoc(doc(fdb,'users',s.uid),{shLv:want},{merge:true}).then(()=>{S.shSt[s.uid]='✓ '+SHLV[want]+'(으)로 저장했어요';const t=DB.students.find(x=>x.uid===s.uid);if(t)t.shLv=want;render()})
+      .catch(e=>{S.shSt[s.uid]='❌ 저장 실패 ('+((e&&e.code)||(e&&e.message)||'오류')+')';delete S.shWant[s.uid];render()});return}
   if(a==='shkey'){const k=($('sh_key')&&$('sh_key').value||'').trim();if(!/^[\w.-]{20,}$/.test(k)){S.shMsg='키 모양이 달라요. AI Studio의 "키 복사"로 복사한 키를 그대로 붙여 넣어 주세요.';render();return}
     try{localStorage.setItem(TKEY,k)}catch(e){}S.shMsg='학생들에게 전달하는 중…';render();
     shPushKey(k,true).then(([ok,bad])=>{if(!bad)S.shMsg='저장했어요. 학생 '+ok+'명에게 전달했어요. 이제 학생들이 집에서도 채점을 받아요.';render()});return}
