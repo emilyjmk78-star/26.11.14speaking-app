@@ -2668,7 +2668,6 @@ function shTeacherCard(){
   const k=shKey(),sent=k?DB.students.filter(s=>s.aiKey===k).length:0;
   return '<div class="authbox"><b>📰 쉐도잉 · '+(el?'초등부 (저학년·고학년)':'중등부')+'</b>'
     +'<p class="meta" style="margin:0"><b>처음 한 번만:</b> ① 아래 🔑 칸에 AI 키를 넣고 저장 → ② 학생마다 레벨 버튼을 눌러 정하기. 그다음부터는 학생이 Speaking 메뉴에서 매일 해요.</p>'
-    +'<p class="meta" style="margin:0">학생은 이 Speaking 메뉴에서 매일 한 편씩 해요. 기록은 학생 계정에 저장되고, 여기서 볼 수 있어요.</p>'
     +'<div class="acts">'+lvs.map(l=>'<button class="btn main" data-act="shtry" data-v="'+l+'">👩‍🏫 '+SHLV[l]+' 체험하기</button>').join('')+'</div>'
     +'<details'+(k?'':' open')+'><summary><b>🔑 AI 채점 키 (모든 학생 공용)</b> '+(k?'✅ 저장됨 (…'+esc(k.slice(-4))+') · 학생 '+sent+'/'+DB.students.length+'명에게 전달':'⚠️ 없음')+'</summary>'
     +'<p class="meta">Google AI Studio에서 만든 Gemini 키(AIza…)를 한 번만 넣으면, 학생들은 집에서 키 없이 채점을 받아요. 로그인한 학생 기기에서만 쓰여요.</p>'
