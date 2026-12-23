@@ -156,6 +156,7 @@ pre{white-space:pre-wrap;background:var(--panel);border:2px solid var(--line);bo
   <span class="who" id="who"></span>
   <button class="btn sm y" id="homeBtn">홈</button>
   <button class="btn sm y" id="recBtn">기록</button>
+  <button class="btn sm hidden" id="exitBtn">✕ 나가기</button>
 </div></header>
 <main id="app"><p class="muted">불러오는 중…</p></main>
 <canvas id="fx"></canvas>
@@ -207,11 +208,30 @@ const mmdd = s => s.slice(5).replace('-', '/');
 function toast(msg, ms = 2800) { document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), ms); }
 const tokens = s => String(s).split(/\s+/).filter(Boolean);
 
+/* EJ English 앱 안에서 열림: 학생 이름·레벨·AI 키·기록 저장을 앱이 맡아요 */
+const H = (() => { try { return /[?&]embed=1/.test(location.search) && window.parent !== window && window.parent.EJShadowHost || null; } catch { return null; } })();
+const DBKEY = H ? KEY + '.app.' + H.uid : KEY;
 let db;
-try { db = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { db = {}; }
+try { db = JSON.parse(localStorage.getItem(DBKEY)) || {}; } catch { db = {}; }
 db.students ||= {}; db.preview ||= false;
 if (typeof AUTO_PREVIEW !== 'undefined' && AUTO_PREVIEW) db.preview = true;
-function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} }
+if (H) {
+  const local = db.students[H.name], remote = H.data;
+  db.students = { [H.name]: (remote && (!local || (remote.at || '') > (local.at || ''))) ? remote : (local || { progress: {}, weekly: {}, history: [] }) };
+  const r = db.students[H.name]; r.progress ||= {}; r.weekly ||= {}; r.history ||= [];
+  r.level = H.level; db.current = H.name; db.preview = !!H.teacher;
+}
+function weekSum(s) {
+  const list = W.articles.filter(a => a.level === s.level), ps = list.map(a => s.progress?.[a.id]).filter(Boolean);
+  const rates = ps.map(p => p.solo?.best).filter(x => x != null);
+  return { week: W.id, title: W.title, start: W.start, level: s.level, done: ps.filter(p => p.done).length, total: list.length,
+    stamps: ps.filter(p => p.stamp).length, avg: rates.length ? Math.round(rates.reduce((a, b) => a + b, 0) / rates.length) : null, weekly: !!s.weekly?.[W.id]?.done };
+}
+function save() {
+  const s = me(); if (s) { s.at = new Date().toISOString(); s.sum = weekSum(s); }
+  try { localStorage.setItem(DBKEY, JSON.stringify(db)); } catch {}
+  if (H && s && !H.readOnly) try { H.save(JSON.parse(JSON.stringify(s))); } catch {}
+}
 const me = () => db.current && db.students[db.current];
 function prog(aid) {
   const s = me(); s.progress ||= {};
@@ -232,7 +252,7 @@ const isOpen = a => db.preview || a.day <= weekDay();
 /* =========================================================
    AI (Gemini) — 키는 헤더로만 보내고 화면·기록에 남기지 않음
    ========================================================= */
-const apiKey = () => { try { return localStorage.getItem(AI_KEY) || ''; } catch { return ''; } };
+const apiKey = () => { let k = ''; try { k = (H && H.key && H.key()) || ''; } catch {} if (k) return k; try { return localStorage.getItem(AI_KEY) || ''; } catch { return ''; } };
 function models() {
   let st = {}; try { st = JSON.parse(localStorage.getItem(AI_SETTINGS)) || {}; } catch {}
   return [(st.modelPrimary || '').trim() || AI_CFG.primary, (st.modelFallback || '').trim() || AI_CFG.fallback];
@@ -617,6 +637,7 @@ function stopAll() { stopSpeak(); Rec.busy?.stop(); Dict.busy?.stop(); }
 function go(name, aid) { stopAll(); view.name = name; view.aid = aid ?? null; view.sub = {}; render(); scrollTo(0, 0); }
 $('homeBtn').onclick = () => go('home');
 $('recBtn').onclick = () => go('records');
+if (H) { $('exitBtn').classList.remove('hidden'); $('exitBtn').onclick = () => { stopAll(); save(); H.close(); }; }
 function render() {
   const s = me();
   $('who').textContent = s ? `${db.current} · ${LEVELS[s.level].ko}` : '학생 선택';
@@ -646,7 +667,7 @@ function renderProfile() {
 function renderSettings() {
   const has = !!apiKey(), [m1, m2] = models();
   $('app').innerHTML = `<h1>선생님 설정</h1>
-    <div class="card"><h3 style="margin-top:0">AI 채점 (Gemini)</h3>
+    <div class="card ${H ? 'hidden' : ''}"><h3 style="margin-top:0">AI 채점 (Gemini)</h3>
       <p class="small muted">발음·강세·억양 채점과 서술형·글쓰기 채점에 써요. 말하기 연습 앱과 같은 키를 함께 써요. 키는 이 기기에만 저장되고 화면에 다시 보이지 않아요.</p>
       <p class="notice ${has ? '' : 'err'}">${has ? '✅ 이 기기에 AI 키가 저장돼 있어요.' : '⚠️ 이 기기에는 아직 AI 키가 없어요.'}</p>
       <label class="small muted" for="k">Gemini API 키 ${has ? '(바꿀 때만 입력)' : ''}</label>
@@ -656,7 +677,7 @@ function renderSettings() {
     <div class="card" style="margin-top:14px"><h3 style="margin-top:0">문장 채점 속도</h3>
       <p class="small muted">따라 말하기에서 한 문장씩 채점할 때 쓰는 모델이에요. <b>빠르게</b>는 가벼운 모델(${esc(m2)})이라 더 빠르지만, 발음·억양을 조금 덜 꼼꼼하게 잡을 수 있어요. 혼자 읽기와 글 채점은 항상 정확하게 해요.</p>
       ${(f => `<div class="row"><button class="btn ${f ? 'ghost' : ''}" id="gAcc">정확하게${f ? '' : ' ✓'}</button><button class="btn ${f ? '' : 'ghost'}" id="gFast">빠르게 (기본)${f ? ' ✓' : ''}</button></div>`)(db.fastGrade !== false)}</div>
-    <div class="card" style="margin-top:14px"><h3 style="margin-top:0">미리보기 모드</h3>
+    <div class="card ${H ? 'hidden' : ''}" style="margin-top:14px"><h3 style="margin-top:0">미리보기 모드</h3>
       <p class="small muted">켜면 모든 날짜의 글이 열리고, 각 단계에 건너뛰기 버튼이 생겨요.</p>
       <button class="btn ghost" id="pv">${db.preview ? '미리보기 끄기' : '👩‍🏫 미리보기 켜기'}</button></div>
     <p class="foot"><button class="btn y" id="back">돌아가기</button></p>`;
@@ -684,7 +705,7 @@ function renderHome() {
     <h1>오늘의 쉐도잉</h1>
     <p class="muted" style="margin-top:-4px">${W.title} · ${mmdd(W.start)} ~ ${mmdd(dateOf(5))} · 하루에 한 편씩 열려요. 단계를 모두 끝내야 다음 단계로 넘어가요.</p>
     ${db.preview ? '<p class="notice">👩‍🏫 선생님 미리보기 중: 모든 날이 열려 있고, 각 단계에 <b>건너뛰기</b> 버튼이 보여요.</p>' : ''}
-    ${aiReady() ? '' : '<p class="notice err">이 기기에 AI 채점 키가 없어요. 따라 말하기와 서술형 채점을 하려면 선생님 설정에서 키를 넣어 주세요.</p>'}
+    ${aiReady() ? '' : `<p class="notice err">${H ? 'AI 채점 준비가 안 됐어요. 선생님께 알려 주세요. (공용 AI 키 없음)' : '이 기기에 AI 채점 키가 없어요. 따라 말하기와 서술형 채점을 하려면 선생님 설정에서 키를 넣어 주세요.'}</p>`}
     <div class="grid" style="margin-top:14px">${list.map(a => { const st = statusOf(a), td = a.day === wd;
       return `<button class="day ${st.cls} ${td ? 'today' : ''}" data-a="${a.id}" ${isOpen(a) ? '' : 'disabled'}>
         <span class="d">${DAY_KO[a.day - 1]}요일 ${mmdd(dateOf(a.day))}${td ? ' · 오늘' : ''}</span>
@@ -699,11 +720,13 @@ function renderHome() {
     <div class="card"><div class="stamps">${list.map((a, i) => { const on = s.progress?.[a.id]?.stamp; return `<div class="stamp ${on ? 'on' : ''}">${on ? `<span><b>🦒</b>${DAY_KO[i]}</span>` : DAY_KO[i]}</div>`; }).join('')}
       <div class="stamp ${wk?.done ? 'on' : ''}">${wk?.done ? '<span><b>✍️</b>주간</span>' : '주간'}</div></div>
       <p class="small muted" style="margin:10px 0 0">혼자 읽기 쉐도잉율이 ${PASS}% 이상이면 도장과 폭죽! ${PASS}%가 안 돼도 전날보다 ${JUMP}% 이상 오르면 도장을 받아요.</p></div>
-    <div class="foot"><button class="btn ghost sm" id="chg">학생 바꾸기</button><button class="btn ghost sm" id="set">⚙️ 선생님 설정</button></div>`;
+    ${H ? (H.teacher && !H.readOnly ? `<div class="foot">${(H.levels || []).map(k => `<button class="btn ${k === s.level ? '' : 'ghost'} sm" data-tl="${k}">${LEVELS[k].ko}로 보기</button>`).join('')}<button class="btn ghost sm" id="set">⚙️ 채점 설정</button></div>` : '')
+      : '<div class="foot"><button class="btn ghost sm" id="chg">학생 바꾸기</button><button class="btn ghost sm" id="set">⚙️ 선생님 설정</button></div>'}`;
   $('app').querySelectorAll('[data-a]').forEach(b => b.onclick = () => go('lesson', b.dataset.a));
+  $('app').querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { s.level = b.dataset.tl; save(); go('home'); });
   $('wkBtn').onclick = () => go('weekly');
-  $('chg').onclick = () => go('profile');
-  $('set').onclick = () => go('settings');
+  if ($('chg')) $('chg').onclick = () => go('profile');
+  if ($('set')) $('set').onclick = () => go('settings');
 }
 
 /* ---- 수업 ---- */
@@ -1141,7 +1164,7 @@ function renderRecords() {
         ${a.thinking.map((t, i) => `<p class="small" style="margin-bottom:0"><b>${esc(t.q)}</b><br>${esc(p.think[i] || '-')}</p>${fbHtml(p.thinkFb?.[i])}`).join('')}
         <p class="small" style="margin-bottom:0"><b>Writing: ${esc(a.writing.prompt)}</b><br>${esc(p.write || '-')}</p>${fbHtml(p.writeFb?.[0])}</details>`; }).join('')}
     ${s.weekly?.[W.id]?.text ? `<details class="card"><summary><b>주간 라이팅</b></summary><p class="small">${esc(s.weekly[W.id].text)}</p>${fbHtml(s.weekly[W.id].fb?.[0])}</details>` : ''}
-    ${db.preview ? '<p class="foot"><button class="btn ghost sm" id="reset">👩‍🏫 이 학생 기록 지우기</button></p>' : ''}`;
+    ${db.preview && !H ? '<p class="foot"><button class="btn ghost sm" id="reset">👩‍🏫 이 학생 기록 지우기</button></p>' : ''}`;
   $('cp').onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('복사했어요!'); } catch { const r = document.createRange(); r.selectNodeContents($('rep')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('글을 선택했어요. 길게 눌러 복사해 주세요.'); } };
   if ($('reset')) $('reset').onclick = () => { const b = $('reset'); if (b.dataset.sure) { s.progress = {}; s.weekly = {}; s.history = []; save(); toast('지웠어요.'); go('home'); } else { b.dataset.sure = 1; b.textContent = '정말 지울까요? 한 번 더 누르세요'; } };
 }
@@ -1150,6 +1173,7 @@ function renderRecords() {
 if (!W) $('app').innerHTML = '<p class="notice err">이번 주 글을 불러오지 못했어요.</p>';
 else {
   if (!db.current || !db.students[db.current]) view.name = 'profile';
+  if (H && H.view === 'records') view.name = 'records';
   render();
   if (Host.inArtifact) window.claude.use('sample').then(x => { Host.sample = x; }).catch(() => {});
 }
