@@ -2623,11 +2623,12 @@ const TKEY='ej_shadow_tkey';
 const shTKey=()=>{try{return localStorage.getItem(TKEY)||''}catch(e){return''}};
 /* 공용 키: 선생님 기기에 저장 + 학생마다 계정(users 문서)에 aiKey 로 넣어 줌 */
 const shKey=()=>{if(S.user&&S.user.role==='teacher')return shTKey();const me=S.user&&stu(S.user.id);return (me&&me.aiKey)||(SHCFG&&SHCFG.key)||''};
-let shSyncing=false;
+let shSyncing=false,shAutoDone=false;
 function shPushKey(k,force){
   const todo=DB.students.filter(s=>s.uid&&(force||s.aiKey!==k));if(!todo.length||shSyncing)return Promise.resolve([0,0]);
   shSyncing=true;let ok=0,bad=0,code='';
-  return Promise.all(todo.map(s=>setDoc(doc(fdb,'users',s.uid),{aiKey:k},{merge:true}).then(()=>{s.aiKey=k;ok++}).catch(e=>{bad++;code=(e&&e.code)||'오류'}))).then(()=>{shSyncing=false;if(bad)S.shMsg='학생 '+bad+'명에게 전달하지 못했어요 ('+code+')';return[ok,bad]});
+  const failed=[];
+  return Promise.all(todo.map(s=>setDoc(doc(fdb,'users',s.uid),{aiKey:k},{merge:true}).then(()=>{s.aiKey=k;ok++}).catch(e=>{bad++;failed.push(s.name||'?');code=(e&&e.code)||'오류'}))).then(()=>{shSyncing=false;if(bad)S.shMsg='전달하지 못한 학생: '+failed.join(', ')+' ('+code+')';return[ok,bad]});
 }
 function shLvOf(s,div){const l=s&&s.shLv;if(div==='mid')return l==='mid'||!l?'mid':'';return l==='low'||l==='high'?l:(l==='mid'?'':null)}
 function shSumHtml(sm){if(!sm)return'<span class="meta">아직 시작 안 함</span>';return '<span class="meta">'+esc(sm.title||'')+' · 완료 '+sm.done+'/'+sm.total+'편 · 도장 '+sm.stamps+'개'+(sm.avg!=null?' · 평균 쉐도잉율 '+sm.avg+'%':'')+(sm.weekly?' · 주간 라이팅 ✅':'')+'</span>'}
@@ -2663,7 +2664,7 @@ function shStudentCard(){
 }
 function shTeacherCard(){
   const el=S.div!=='mid',lvs=el?['low','high']:['mid'];
-  {const tk=shTKey();if(tk&&DB.students.some(s=>s.uid&&s.aiKey!==tk))setTimeout(()=>shPushKey(tk).then(()=>render()),0)}
+  {const tk=shTKey();if(tk&&!shAutoDone&&DB.students.length&&DB.students.some(s=>s.uid&&s.aiKey!==tk)){shAutoDone=true;setTimeout(()=>shPushKey(tk).then(([ok])=>{if(ok)render()}),0)}}
   const list=DB.students.filter(s=>el?(s.shLv==='low'||s.shLv==='high'||!s.shLv):(s.shLv==='mid'||!s.shLv));
   const k=shKey(),sent=k?DB.students.filter(s=>s.aiKey===k).length:0;
   return '<div class="authbox"><b>📰 쉐도잉 · '+(el?'초등부 (저학년·고학년)':'중등부')+'</b>'
