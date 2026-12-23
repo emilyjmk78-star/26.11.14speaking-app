@@ -109,6 +109,7 @@ select,input[type="text"],input[type="search"],input[type="password"]{font:inher
 .ckedit input[type=text]{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--white,#fff)}
 .ckst{font-size:13px;color:var(--muted);min-width:92px}.ckst.ok{color:#2f8a4a;font-weight:700}
 .ckcnt{font-weight:700;margin:4px 0 0}
+.ckmon{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0}.ckdays{margin-bottom:8px}
 .cknav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .ckban{display:block;width:100%;text-align:left;border:2px solid var(--gold);background:var(--white,#fff);border-radius:14px;padding:12px 14px;font-weight:600}
 .hwold>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--muted)}
@@ -2752,7 +2753,7 @@ function ownTeacher(){
 }
 
 /* ---------- 숙제 (원장) ---------- */
-/* ---------- 주간 숙제 체크리스트 (매주 화요일) ---------- */
+/* ---------- 숙제 체크리스트 (학생별 요일: CK_DAYS) ---------- */
 const CK_NAMES=['이상은','김강유','이준영','김소율','유필립','이예준'];
 const ckN=x=>String(x||'').replace(/\s/g,'');
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -2779,23 +2780,41 @@ function ckRoster(){
   DB.students.forEach(s=>{if(s.chkName&&!names.some(n=>ckN(n)===ckN(s.chkName)))names.push(s.chkName)});
   return names.map(n=>({name:n,s:DB.students.find(s=>ckN(s.chkName)===ckN(n))||DB.students.find(s=>!s.chkName&&ckN(s.name)===ckN(n))||null}));
 }
-function ckLatest(s){const cur=ckWeek(0);const ks=Object.keys((s&&s.chk)||{}).filter(k=>k<=cur&&ckItems(s,k).length).sort();return ks.length?ks[ks.length-1]:''}
+/* 학생별 숙제 요일 (0=일 1=월 2=화 3=수 4=목 5=금 6=토). 여기 없는 학생은 화요일 */
+const CK_DAYS={'김강유':[1],'이준영':[1],'김소율':[3],'유필립':[2,6]};
+const DAYK='일월화수목금토',CK_AHEAD=70;
+const ckDaysOf=nm=>CK_DAYS[ckN(nm)]||[2];
+const ckToday=()=>ymd(new Date());
+const ckAdd=(k,n)=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const ckDow=k=>new Date(k+'T12:00:00').getDay();
+const ckLbl=k=>md(k)+' ('+DAYK[ckDow(k)]+')';
+const ckIsDay=(r,k)=>ckDaysOf(r.name).includes(ckDow(k))||ckItems(r.s,k).length>0;
+function ckStep(r,k,n){let x=k;const lim=ckAdd(ckToday(),CK_AHEAD);for(let i=0;i<800;i++){x=ckAdd(x,n);if(n>0&&x>lim)return '';if(ckIsDay(r,x))return x}return ''}
+function ckCurOf(r){const t=ckToday();return ckIsDay(r,t)?t:(ckStep(r,t,-1)||t)}
+const ckSelWk=r=>S.ckDate||ckCurOf(r);
+function ckPrev(s,wk){const ks=Object.keys((s&&s.chk)||{}).filter(k=>k<wk&&ckItems(s,k).length).sort();return ks.length?ks[ks.length-1]:''}
+function ckMonth(r,wk,cur){const d=new Date(wk+'T12:00:00'),y=d.getFullYear(),m=d.getMonth(),mk=wk.slice(0,7),o=[];
+  let x=ckStep(r,ymd(new Date(y,m,0,12)),1);while(x&&x.slice(0,7)===mk){o.push(x);x=ckStep(r,x,1)}
+  const pm=ckStep(r,ymd(new Date(y,m-1,0,12)),1),nm=ckStep(r,ymd(new Date(y,m+1,0,12)),1);
+  return '<div class="ckmon">'+(pm?'<button class="btn" data-act="ckgo" data-v="'+pm+'">◀</button>':'<span></span>')+'<b>'+y+'년 '+(m+1)+'월</b>'+(nm?'<button class="btn" data-act="ckgo" data-v="'+nm+'">▶</button>':'<span></span>')+'</div><div class="tabs ckdays">'+o.map(k=>'<button data-act="ckgo" data-v="'+k+'" aria-selected="'+(k===wk)+'">'+ckLbl(k)+(k===cur?' · 이번':k>cur?' · 예정':'')+'</button>').join('')+'</div>'}
+function ckLatest(s){const cur=ckToday();const ks=Object.keys((s&&s.chk)||{}).filter(k=>k<=cur&&ckItems(s,k).length).sort();return ks.length?ks[ks.length-1]:''}
 function ckLeft(s){const wk=ckLatest(s);return wk?ckItems(s,wk).filter(x=>!ckDone(s,wk,x.id)).length:0}
 function ckBanner(){const s=stu(S.user.id),n=ckLeft(s);return n?'<button class="ckban" data-act="sec" data-v="hw">📋 이번 주 숙제 <b>'+n+'개</b>가 아직 체크되지 않았어요 → 보러 가기</button>':''}
 function ckStudent(s){
   const wk=ckLatest(s);if(!wk)return '';
   const it=ckItems(s,wk),dn=it.filter(x=>ckDone(s,wk,x.id)).length;
-  return '<div class="authbox ckbox"><h2>📋 이번 주 숙제 <span class="meta">'+md(wk)+' (화) 선생님이 낸 숙제</span></h2>'
+  return '<div class="authbox ckbox"><h2>📋 이번 주 숙제 <span class="meta">'+ckLbl(wk)+' 선생님이 낸 숙제</span></h2>'
    +'<p class="meta">숙제를 하나 끝낼 때마다 체크하세요. 선생님도 바로 볼 수 있어요.</p>'
    +'<ol class="ckl">'+it.map(x=>{const d=ckDone(s,wk,x.id);return '<li class="'+(d?'on':'')+'"><label><input type="checkbox" data-ck="'+wk+'|'+esc(x.id)+'"'+(d?' checked':'')+'><span>'+esc(x.t)+'</span></label>'+(d?'<span class="cksin">✨ 성실함이 또 쌓였네! <span class="meta">'+ckDt(d)+'</span></span>':'')+'</li>'}).join('')+'</ol>'
-   +'<p class="ckcnt">'+(dn===it.length?'🎉 다 했어요! ('+dn+'/'+it.length+')':it.length+'개 중 <b>'+dn+'개</b> 완료')+'</p>'+(dn?'<p class="ckcheer">💛 '+esc(ckCall(s.name))+', 꾸준함과 성실함을 응원해!</p>':'')+(ckWk(s,wk)?'<p class="ckgot">이번 주 도장 '+stampHtml(ckUpTo(s,wk),ckWk(s,wk)===0.5)+' '+(ckWk(s,wk)===1?'숙제를 모두 해서 도장 1개!':'숙제 하나를 못 해서 도장 반 개')+'</p>':'')+stampCard(s,false)+'<p class="meta">한 주 숙제를 모두 하면 도장 1개, 하나를 못 하면 반 개를 받아요. 도장 10개를 모으면 상을 받아요!</p></div>';
+   +'<p class="ckcnt">'+(dn===it.length?'🎉 다 했어요! ('+dn+'/'+it.length+')':it.length+'개 중 <b>'+dn+'개</b> 완료')+'</p>'+(dn?'<p class="ckcheer">💛 '+esc(ckCall(s.name))+', 꾸준함과 성실함을 응원해!</p>':'')+(ckWk(s,wk)?'<p class="ckgot">이번 주 도장 '+stampHtml(ckUpTo(s,wk),ckWk(s,wk)===0.5)+' '+(ckWk(s,wk)===1?'숙제를 모두 해서 도장 1개!':'숙제 하나를 못 해서 도장 반 개')+'</p>':'')+stampCard(s,false)+'<p class="meta">숙제 리스트를 모두 하면 도장 1개, 하나를 못 하면 반 개를 받아요. 도장 10개를 모으면 상을 받아요!</p></div>';
 }
 function ckTeacher(){
-  const R=ckRoster(),off=Math.min(0,S.ckOff||0),wk=ckWeek(off);
+  const R=ckRoster();
   if(!S.ckSel||!R.some(r=>r.name===S.ckSel))S.ckSel=R[0].name;
   const r=R.find(x=>x.name===S.ckSel),s=r.s;
-  const chips='<div class="tabs">'+R.map(x=>{const it=ckItems(x.s,wk),dn=it.filter(y=>ckDone(x.s,wk,y.id)).length;return '<button data-act="ckpick" data-v="'+esc(x.name)+'" aria-selected="'+(x.name===S.ckSel)+'">'+esc(x.name)+' <span class="meta">'+(!x.s?'(미가입)':(it.length?dn+'/'+it.length:'-')+' · 🏅'+fmtN(ckTotal(x.s)))+'</span></button>'}).join('')+'</div>';
-  const nav='<div class="cknav"><button class="btn" data-act="ckweek" data-v="-1">◀ 지난주</button><b>'+md(wk)+' (화) 주'+(off===0?' · 이번 주':'')+'</b>'+(off<0?'<button class="btn" data-act="ckweek" data-v="1">다음주 ▶</button>':'<span></span>')+'</div>';
+  const cur=ckCurOf(r),wk=S.ckDate||cur,pv=ckStep(r,wk,-1),nx=ckStep(r,wk,1);
+  const chips='<div class="tabs">'+R.map(x=>{const xw=ckCurOf(x),it=ckItems(x.s,xw),dn=it.filter(y=>ckDone(x.s,xw,y.id)).length;return '<button data-act="ckpick" data-v="'+esc(x.name)+'" aria-selected="'+(x.name===S.ckSel)+'">'+esc(x.name)+' <span class="meta">'+(!x.s?'(미가입)':(it.length?dn+'/'+it.length:'-')+' · 🏅'+fmtN(ckTotal(x.s)))+'</span></button>'}).join('')+'</div>';
+  const nav='<div class="cknav">'+(pv?'<button class="btn" data-act="ckgo" data-v="'+pv+'">◀ 이전</button>':'<span></span>')+'<b>'+ckLbl(wk)+(wk===cur?' · 이번 숙제':wk>cur?' · 미리 쓰기':'')+'</b>'+(nx?'<button class="btn" data-act="ckgo" data-v="'+nx+'">다음 ▶</button>':'<span></span>')+'</div>'+ckMonth(r,wk,cur)+(wk!==cur?'<div class="acts"><button class="btn" data-act="ckgo" data-v="">이번 숙제로 돌아가기</button></div>':'');
   let body;
   if(!s){
     const free=DB.students.filter(x=>!R.some(y=>y.s&&y.s.uid===x.uid));
@@ -2805,31 +2824,31 @@ function ckTeacher(){
     const key=s.uid+'|'+wk;
     if(!S.ck||S.ck.key!==key){const it=ckItems(s,wk),bk=ckBk.get(key);S.ck={key:key,rows:it.map(x=>({id:x.id,t:x.t})),msg:''};if(bk&&bk.rows&&!ckSame(bk.rows,it)){S.ck.rows=bk.rows;S.ck.msg='⚠️ 아직 저장되지 않은 숙제가 있어서 불러왔어요. 「저장」을 눌러 주세요.'}else if(bk)ckBk.del(key);while(S.ck.rows.length<5)S.ck.rows.push({id:'',t:''})}
     const dirty=!ckSame(S.ck.rows,ckItems(s,wk));
-    const pw=ckWeek(off-1),prev=ckItems(s,pw),empty=!S.ck.rows.some(x=>x.t.trim());
+    const prev=ckItems(s,ckPrev(s,wk)),empty=!S.ck.rows.some(x=>x.t.trim());
     body='<ol class="ckl ckedit">'+S.ck.rows.map((x,i)=>{const d=x.id?ckDone(s,wk,x.id):'';return '<li><b class="ckno">'+(i+1)+'.</b><input type="text" id="cki'+i+'" value="'+esc(x.t)+'" placeholder="숙제 '+(i+1)+'" autocomplete="off"><span class="ckst '+(d?'ok':'')+'">'+(d?'✅ '+ckDt(d):x.id?'⬜ 아직':'')+'</span></li>'}).join('')+'</ol>'
-     +(dirty?'<p class="fb bad" role="status">✏️ 저장 안 됨 — 다 쓰면 「저장」을 꼭 눌러 주세요.</p>':'')+'<div class="acts"><button class="btn main" data-act="cksave">저장</button><button class="btn" data-act="ckrow">+ 줄 추가</button>'+(empty&&prev.length?'<button class="btn" data-act="ckcopy">지난주 리스트 가져오기 ('+prev.length+'개)</button>':'')+'</div>'
+     +(dirty?'<p class="fb bad" role="status">✏️ 저장 안 됨 — 다 쓰면 「저장」을 꼭 눌러 주세요.</p>':'')+'<div class="acts"><button class="btn main" data-act="cksave">저장</button><button class="btn" data-act="ckrow">+ 줄 추가</button>'+(empty&&prev.length?'<button class="btn" data-act="ckcopy">지난 리스트 가져오기 ('+prev.length+'개)</button>':'')+'</div>'
      +(S.ck.msg?'<p class="fb '+(/저장했/.test(S.ck.msg)?'ok':'bad')+'" role="status">'+esc(S.ck.msg)+'</p>':'')
-     +(()=>{const it=ckItems(s,wk),dn=it.filter(y=>ckDone(s,wk,y.id)).length,miss=it.length-dn,cv=ckWk(s,wk),sug=!it.length?0:miss===0?1:miss===1?0.5:0;return '<div class="stweek"><b>이번 주 도장</b> <span class="meta">'+(it.length?'숙제 '+it.length+'개 중 '+dn+'개 체크 → '+(sug===1?'추천: 도장 1개':sug===0.5?'추천: 반 개':'추천: 도장 없음 (2개 이상 못 함)'):'숙제를 먼저 저장해 주세요')+'</span>'+(cv?'<div class="acts">'+stampHtml(ckUpTo(s,wk),cv===0.5)+'<span>'+(cv===1?'도장 1개를 찍었어요':'반 개를 찍었어요')+'</span><button class="btn" data-act="ckstamp" data-v="0">도장 취소</button></div>':(it.length?'<div class="acts"><button class="btn'+(sug===1?' main':'')+'" data-act="ckstamp" data-v="1">도장 1개 (다 했어요)</button><button class="btn'+(sug===0.5?' main':'')+'" data-act="ckstamp" data-v="0.5">반 개 (하나 못 했어요)</button></div>':''))+'</div>'})()+stampCard(s,true)+'<p class="meta">한 주 숙제를 모두 했으면 도장 1개, 하나를 못 했으면 반 개를 찍어 주세요. 학생 체크를 보고 추천 버튼이 노란색으로 표시돼요. '+esc(s.name)+' 학생이 숙제 제출 화면에서 보고, 한 숙제를 체크해요. 칸을 비우고 저장하면 그 숙제는 지워져요.</p>';
+     +(()=>{const it=ckItems(s,wk),dn=it.filter(y=>ckDone(s,wk,y.id)).length,miss=it.length-dn,cv=ckWk(s,wk),sug=!it.length?0:miss===0?1:miss===1?0.5:0;return '<div class="stweek"><b>이 숙제 도장</b> <span class="meta">'+(it.length?'숙제 '+it.length+'개 중 '+dn+'개 체크 → '+(sug===1?'추천: 도장 1개':sug===0.5?'추천: 반 개':'추천: 도장 없음 (2개 이상 못 함)'):'숙제를 먼저 저장해 주세요')+'</span>'+(cv?'<div class="acts">'+stampHtml(ckUpTo(s,wk),cv===0.5)+'<span>'+(cv===1?'도장 1개를 찍었어요':'반 개를 찍었어요')+'</span><button class="btn" data-act="ckstamp" data-v="0">도장 취소</button></div>':(it.length?'<div class="acts"><button class="btn'+(sug===1?' main':'')+'" data-act="ckstamp" data-v="1">도장 1개 (다 했어요)</button><button class="btn'+(sug===0.5?' main':'')+'" data-act="ckstamp" data-v="0.5">반 개 (하나 못 했어요)</button></div>':''))+'</div>'})()+stampCard(s,true)+'<p class="meta">숙제 리스트를 모두 했으면 도장 1개, 하나를 못 했으면 반 개를 찍어 주세요. 학생 체크를 보고 추천 버튼이 노란색으로 표시돼요. '+esc(s.name)+' 학생이 숙제 제출 화면에서 보고, 한 숙제를 체크해요. 칸을 비우고 저장하면 그 숙제는 지워져요.</p>';
   }
   const others=DB.students.filter(x=>!R.some(y=>y.s&&y.s.uid===x.uid));
   const add=others.length?'<details class="ckadd"><summary>+ 다른 학생 추가</summary><div class="two"><select id="ckaddsel">'+others.map(x=>'<option value="'+x.uid+'">'+esc(x.name)+'</option>').join('')+'</select><button class="btn" data-act="ckadd">추가</button></div></details>':'';
-  return '<div class="authbox ckt"><h2>📋 주간 숙제 리스트 <span class="meta">매주 화요일</span></h2>'+nav+chips+'<h3>'+esc(r.name)+'</h3>'+body+add+'</div>';
+  return '<div class="authbox ckt"><h2>📋 주간 숙제 리스트 <span class="meta">'+esc(r.name)+' 매주 '+ckDaysOf(r.name).map(d=>DAYK[d]).join('·')+'요일</span></h2>'+nav+chips+'<h3>'+esc(r.name)+'</h3>'+body+add+'</div>';
 }
 function ckAct(a,v){
-  if(a==='ckpick'){S.ckSel=v;return true}
-  if(a==='ckweek'){S.ckOff=Math.min(0,(S.ckOff||0)+Number(v));return true}
+  if(a==='ckpick'){S.ckSel=v;S.ckDate=null;return true}
+  if(a==='ckgo'){S.ckDate=/^\d{4}-\d\d-\d\d$/.test(v||'')?v:null;return true}
   if(a==='ckrow'){if(S.ck)S.ck.rows.push({id:'',t:''});return true}
-  if(a==='ckcopy'){const r=ckRoster().find(x=>x.name===S.ckSel);if(r&&r.s&&S.ck){S.ck.rows=ckItems(r.s,ckWeek(Math.min(0,S.ckOff||0)-1)).map(x=>({id:'',t:x.t}));while(S.ck.rows.length<5)S.ck.rows.push({id:'',t:''});S.ck.msg='지난주 리스트를 가져왔어요. 고친 뒤 저장을 눌러 주세요.'}return true}
+  if(a==='ckcopy'){const r=ckRoster().find(x=>x.name===S.ckSel);if(r&&r.s&&S.ck){S.ck.rows=ckItems(r.s,ckPrev(r.s,ckSelWk(r))).map(x=>({id:'',t:x.t}));while(S.ck.rows.length<5)S.ck.rows.push({id:'',t:''});S.ck.msg='지난주 리스트를 가져왔어요. 고친 뒤 저장을 눌러 주세요.'}return true}
   if(a==='cklink'||a==='ckadd'){const el=$(a==='cklink'?'cklink':'ckaddsel');if(!el)return true;const s=DB.students.find(x=>x.uid===el.value);if(!s)return true;const nm=a==='cklink'?S.ckSel:s.name;s.chkName=nm;S.ckSel=nm;setDoc(doc(fdb,'users',s.uid),{chkName:nm},{merge:true}).catch(()=>{});return true}
   if(a==='ckstamp'||a==='ckgift'){
     const r=ckRoster().find(x=>x.name===S.ckSel);if(!r||!r.s)return true;const s=r.s;
     if(a==='ckgift'){s.gift=((s.gift||[]).slice()).concat(new Date().toISOString());setDoc(doc(fdb,'users',s.uid),{gift:s.gift},{merge:true}).catch(()=>{if(S.ck)S.ck.msg='저장하지 못했어요. 인터넷 연결을 확인해 주세요.';render()});return true}
-    const wk=ckWeek(Math.min(0,S.ckOff||0)),n=Number(v),val=(n===1||n===0.5)?{v:n,at:new Date().toISOString()}:null;
+    const wk=ckSelWk(r),n=Number(v),val=(n===1||n===0.5)?{v:n,at:new Date().toISOString()}:null;
     s.stw=Object.assign({},s.stw||{});s.stw[wk]=val;
     setDoc(doc(fdb,'users',s.uid),{stw:{[wk]:val}},{merge:true}).catch(e=>{if(S.ck)S.ck.msg='도장을 저장하지 못했어요. ('+((e&&e.code)||'오류')+')';render()});
     return true}
   if(a==='cksave'){
-    const r=ckRoster().find(x=>x.name===S.ckSel);if(!r||!r.s||!S.ck)return true;const s=r.s,wk=ckWeek(Math.min(0,S.ckOff||0));
+    const r=ckRoster().find(x=>x.name===S.ckSel);if(!r||!r.s||!S.ck)return true;const s=r.s,wk=ckSelWk(r);
     ckBk.set(S.ck.key,{rows:S.ck.rows});const items=S.ck.rows.filter(x=>x.t.trim()).map(x=>({id:x.id||('k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),t:x.t.trim()}));
     s.chk=Object.assign({},s.chk||{});s.chk[wk]={items:items,at:new Date().toISOString()};
     S.ck.rows=items.map(x=>({id:x.id,t:x.t}));while(S.ck.rows.length<5)S.ck.rows.push({id:'',t:''});S.ck.msg='저장 중…';
