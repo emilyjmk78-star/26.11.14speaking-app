@@ -704,6 +704,7 @@ function renderHome() {
   $('app').innerHTML = `
     <h1>오늘의 쉐도잉</h1>
     <p class="muted" style="margin-top:-4px">${W.title} · ${mmdd(W.start)} ~ ${mmdd(dateOf(5))} · 하루에 한 편씩 열려요. 단계를 모두 끝내야 다음 단계로 넘어가요.</p>
+    ${wd < 1 && !db.preview ? `<p class="notice">📅 쉐도잉은 <b>${+W.start.slice(5, 7)}월 ${+W.start.slice(8)}일(월)</b>부터 시작해요. 그날 첫 글이 열려요!</p>` : ''}
     ${db.preview ? '<p class="notice">👩‍🏫 선생님 미리보기 중: 모든 날이 열려 있고, 각 단계에 <b>건너뛰기</b> 버튼이 보여요.</p>' : ''}
     ${aiReady() ? '' : `<p class="notice err">${H ? 'AI 채점 준비가 안 됐어요. 선생님께 알려 주세요. (공용 AI 키 없음)' : '이 기기에 AI 채점 키가 없어요. 따라 말하기와 서술형 채점을 하려면 선생님 설정에서 키를 넣어 주세요.'}</p>`}
     <div class="grid" style="margin-top:14px">${list.map(a => { const st = statusOf(a), td = a.day === wd;
