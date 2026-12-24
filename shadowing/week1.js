@@ -573,3 +573,580 @@ window.SHADOW_WEEK = {
     weekly: { prompt: 'Should students be allowed to use AI tools for homework? Write an argumentative paragraph with a clear position, two reasons, and a conclusion.' } }
   ]
 };
+
+/* 문법 3문제 (지문 문장으로) — 3단계 독해 뒤에 나와요 */
+(function () {
+  const G = {
+ "w1-low-1": [
+  {
+   "q": "It is even lighter ___ a coin!",
+   "o": [
+    "then",
+    "that",
+    "to",
+    "than",
+    "as"
+   ],
+   "a": 3,
+   "why": "비교급(lighter) 뒤에는 than을 써요."
+  },
+  {
+   "q": "There ___ still new things to find on Earth!",
+   "o": [
+    "is",
+    "are",
+    "am",
+    "be",
+    "was"
+   ],
+   "a": 1,
+   "why": "things는 여러 개(복수)라서 are를 써요."
+  },
+  {
+   "q": "She and her team ___ it for many years.",
+   "o": [
+    "study",
+    "studies",
+    "studying",
+    "to study",
+    "studied"
+   ],
+   "a": 4,
+   "why": "지난 일을 말하니까 과거형 studied를 써요."
+  }
+ ],
+ "w1-low-2": [
+  {
+   "q": "\"I am ___ than you,\" said the Wind.",
+   "o": [
+    "strong",
+    "strongest",
+    "stronger",
+    "more strong",
+    "most strong"
+   ],
+   "a": 2,
+   "why": "than 앞에는 비교급 stronger를 써요."
+  },
+  {
+   "q": "He was ___ a big, warm coat.",
+   "o": [
+    "wearing",
+    "wear",
+    "wears",
+    "wore",
+    "worn"
+   ],
+   "a": 0,
+   "why": "was + -ing는 '~하고 있었다'(진행)예요."
+  },
+  {
+   "q": "The Sun smiled and shined softly and ___.",
+   "o": [
+    "warm",
+    "warmer",
+    "warmest",
+    "warmly",
+    "warmth"
+   ],
+   "a": 3,
+   "why": "동사(shined)를 꾸미는 말은 -ly 부사예요."
+  }
+ ],
+ "w1-low-3": [
+  {
+   "q": "Mercury is the planet ___ to the Sun.",
+   "o": [
+    "close",
+    "closest",
+    "closer",
+    "more close",
+    "most close"
+   ],
+   "a": 1,
+   "why": "the + 최상급(closest): 가장 가까운"
+  },
+  {
+   "q": "The trip ___ eight long years!",
+   "o": [
+    "take",
+    "takes",
+    "taking",
+    "taken",
+    "took"
+   ],
+   "a": 4,
+   "why": "이미 끝난 여행이라 과거형 took을 써요."
+  },
+  {
+   "q": "Scientists want to know if there ___ ice in Mercury's dark holes.",
+   "o": [
+    "are",
+    "am",
+    "is",
+    "be",
+    "were"
+   ],
+   "a": 2,
+   "why": "ice는 셀 수 없는 명사라서 is를 써요."
+  }
+ ],
+ "w1-low-4": [
+  {
+   "q": "Mina put on her boots and ___ outside.",
+   "o": [
+    "ran",
+    "run",
+    "runs",
+    "running",
+    "to run"
+   ],
+   "a": 0,
+   "why": "and로 이어진 두 동작은 같은 과거형(put, ran)으로 써요."
+  },
+  {
+   "q": "She used three black ___ for his coat.",
+   "o": [
+    "button",
+    "buttones",
+    "buttonies",
+    "buttons",
+    "a button"
+   ],
+   "a": 3,
+   "why": "three(셋) 뒤에는 복수형 buttons를 써요."
+  },
+  {
+   "q": "\"Let's ___ a picture of him.\"",
+   "o": [
+    "takes",
+    "take",
+    "took",
+    "taking",
+    "to take"
+   ],
+   "a": 1,
+   "why": "Let's 뒤에는 동사원형을 써요."
+  }
+ ],
+ "w1-low-5": [
+  {
+   "q": "Marigolds ___ bright orange and yellow flowers.",
+   "o": [
+    "is",
+    "am",
+    "be",
+    "was",
+    "are"
+   ],
+   "a": 4,
+   "why": "Marigolds는 복수라서 are를 써요."
+  },
+  {
+   "q": "Protein helps our bodies ___ big and strong.",
+   "o": [
+    "grows",
+    "grew",
+    "grow",
+    "growing",
+    "grown"
+   ],
+   "a": 2,
+   "why": "help + 사람/것 + 동사원형: ~가 …하도록 돕다"
+  },
+  {
+   "q": "That is a lot ___ waste!",
+   "o": [
+    "of",
+    "in",
+    "on",
+    "at",
+    "for"
+   ],
+   "a": 0,
+   "why": "a lot of + 명사: 많은 ~"
+  }
+ ],
+ "w1-high-1": [
+  {
+   "q": "It is the first new land mammal found in the United States ___ 1938.",
+   "o": [
+    "for",
+    "during",
+    "ago",
+    "from",
+    "since"
+   ],
+   "a": 4,
+   "why": "since + 시점(1938): ~ 이후로"
+  },
+  {
+   "q": "Shrews look ___ mice, but they are actually closer relatives of moles.",
+   "o": [
+    "as",
+    "alike",
+    "like",
+    "likes",
+    "to"
+   ],
+   "a": 2,
+   "why": "look like + 명사: ~처럼 보이다"
+  },
+  {
+   "q": "She noticed that one shrew had a much ___ skull than the others.",
+   "o": [
+    "smaller",
+    "small",
+    "smallest",
+    "more small",
+    "most small"
+   ],
+   "a": 0,
+   "why": "much는 비교급을 강조해요: much smaller than"
+  }
+ ],
+ "w1-high-2": [
+  {
+   "q": "She went to a shop and sold her hair ___ twenty dollars.",
+   "o": [
+    "with",
+    "by",
+    "to",
+    "for",
+    "at"
+   ],
+   "a": 3,
+   "why": "sell A for + 가격: A를 ~에 팔다"
+  },
+  {
+   "q": "Jim had sold his watch ___ them.",
+   "o": [
+    "buy",
+    "to buy",
+    "buys",
+    "bought",
+    "buying"
+   ],
+   "a": 1,
+   "why": "to + 동사원형: ~하기 위해(목적)"
+  },
+  {
+   "q": "Their gifts showed ___ much they loved each other.",
+   "o": [
+    "what",
+    "which",
+    "who",
+    "why",
+    "how"
+   ],
+   "a": 4,
+   "why": "how much + 주어 + 동사: 얼마나 많이 ~하는지"
+  }
+ ],
+ "w1-high-3": [
+  {
+   "q": "Kids who ___ 13 or 14 can use social media only through an account linked to a parent.",
+   "o": [
+    "is",
+    "am",
+    "are",
+    "be",
+    "was"
+   ],
+   "a": 2,
+   "why": "who 앞의 Kids가 복수라서 are를 써요."
+  },
+  {
+   "q": "Social media companies will have ___ how old their users are.",
+   "o": [
+    "to check",
+    "check",
+    "checks",
+    "checked",
+    "checking"
+   ],
+   "a": 0,
+   "why": "have to + 동사원형: ~해야 한다"
+  },
+  {
+   "q": "They believe that teaching kids to use it wisely ___ better than a ban.",
+   "o": [
+    "are",
+    "be",
+    "were",
+    "is",
+    "am"
+   ],
+   "a": 3,
+   "why": "동명사 주어(teaching ~)는 단수 취급해서 is를 써요."
+  }
+ ],
+ "w1-high-4": [
+  {
+   "q": "Mercury is the smallest planet and the closest one ___ the Sun.",
+   "o": [
+    "from",
+    "to",
+    "at",
+    "with",
+    "of"
+   ],
+   "a": 1,
+   "why": "close to ~: ~에 가까운"
+  },
+  {
+   "q": "The Sun's strong pull makes spacecraft ___ faster and faster.",
+   "o": [
+    "goes",
+    "went",
+    "to go",
+    "going",
+    "go"
+   ],
+   "a": 4,
+   "why": "make + 목적어 + 동사원형: ~가 …하게 만들다"
+  },
+  {
+   "q": "The Japanese orbiter, ___ Mio, will study Mercury's magnetic field.",
+   "o": [
+    "call",
+    "calls",
+    "called",
+    "calling",
+    "to call"
+   ],
+   "a": 2,
+   "why": "과거분사 called: '~라고 불리는'"
+  }
+ ],
+ "w1-high-5": [
+  {
+   "q": "\"I wish I ___ tall like the others,\" it sighed.",
+   "o": [
+    "were",
+    "am",
+    "are",
+    "be",
+    "been"
+   ],
+   "a": 0,
+   "why": "I wish + 과거형(were): 지금 사실과 반대되는 바람"
+  },
+  {
+   "q": "It was never happy with ___ it was.",
+   "o": [
+    "what",
+    "which",
+    "who",
+    "where",
+    "when"
+   ],
+   "a": 3,
+   "why": "where + 주어 + 동사: ~가 있는 곳"
+  },
+  {
+   "q": "The children danced around it, and it felt ___.",
+   "o": [
+    "proudly",
+    "proud",
+    "pride",
+    "prouder",
+    "prides"
+   ],
+   "a": 1,
+   "why": "feel + 형용사: ~하게 느끼다"
+  }
+ ],
+ "w1-mid-1": [
+  {
+   "q": "Only after years of comparison and analysis ___ the team confirm that it was a separate species.",
+   "o": [
+    "does",
+    "had",
+    "was",
+    "did",
+    "do"
+   ],
+   "a": 3,
+   "why": "Only + 부사구가 문장 앞에 오면 도치(did + 주어 + 동사원형). 과거 이야기라 did."
+  },
+  {
+   "q": "다음 중 어법상 틀린 문장은?",
+   "o": [
+    "It is the first new land mammal described in the United States.",
+    "Species that lives in narrow mountain habitats can be vulnerable.",
+    "The animal is remarkably small, measuring about three inches long.",
+    "It was assumed to belong to one of the eleven known species.",
+    "McCain is planning more field surveys."
+   ],
+   "a": 1,
+   "why": "관계대명사 that의 선행사 Species(복수) → lives가 아니라 live."
+  },
+  {
+   "q": "The discovery is a reminder that nature ___ fully catalogued.",
+   "o": [
+    "has not",
+    "did not be",
+    "is not being",
+    "have not been",
+    "has not been"
+   ],
+   "a": 4,
+   "why": "현재완료 수동태(has been p.p.). 주어 nature는 단수라 has."
+  }
+ ],
+ "w1-mid-2": [
+  {
+   "q": "Supporters argue that social media is designed to keep users scrolling, ___ can harm sleep, attention, and mental health.",
+   "o": [
+    "that",
+    "what",
+    "which",
+    "it",
+    "who"
+   ],
+   "a": 2,
+   "why": "콤마 뒤 계속적 용법에는 that을 쓸 수 없어요. 앞 내용 전체를 받는 which."
+  },
+  {
+   "q": "Platforms will be required ___ users' ages.",
+   "o": [
+    "to verify",
+    "verify",
+    "verifying",
+    "verified",
+    "to verifying"
+   ],
+   "a": 0,
+   "why": "be required to + 동사원형: ~하도록 요구받다"
+  },
+  {
+   "q": "다음 중 어법상 틀린 문장은?",
+   "o": [
+    "Teens aged 13 and 14 may use platforms only through accounts linked to a parent.",
+    "Age verification may require users to share personal information.",
+    "Determined teens may also find ways around the rules.",
+    "Some experts argue that teaching digital literacy would be more effective than ban access.",
+    "The results of these laws will be closely watched."
+   ],
+   "a": 3,
+   "why": "비교 대상은 같은 형태로(병렬): teaching ~ than banning access."
+  }
+ ],
+ "w1-mid-3": [
+  {
+   "q": "A spacecraft ___ toward the Sun is pulled faster and faster by the Sun's gravity.",
+   "o": [
+    "travel",
+    "traveling",
+    "travels",
+    "traveled",
+    "to traveling"
+   ],
+   "a": 1,
+   "why": "현재분사(traveling)가 앞 명사를 능동으로 꾸며요: 태양 쪽으로 가는 우주선"
+  },
+  {
+   "q": "To enter orbit, it must lose a huge amount of speed rather than ___ it.",
+   "o": [
+    "gains",
+    "gained",
+    "gaining",
+    "to gaining",
+    "gain"
+   ],
+   "a": 4,
+   "why": "must lose ~ rather than (must) gain: 조동사 뒤 동사원형끼리 병렬"
+  },
+  {
+   "q": "Scientists hope to answer questions, such as why such a small planet ___ a magnetic field.",
+   "o": [
+    "have",
+    "having",
+    "has",
+    "to have",
+    "had had"
+   ],
+   "a": 2,
+   "why": "간접의문문은 why + 주어 + 동사. 주어 planet이 단수라 has."
+  }
+ ],
+ "w1-mid-4": [
+  {
+   "q": "Raising animals for meat ___ large amounts of land, water, and energy.",
+   "o": [
+    "requires",
+    "require",
+    "requiring",
+    "to require",
+    "are requiring"
+   ],
+   "a": 0,
+   "why": "동명사 주어(Raising ~)는 단수 → requires"
+  },
+  {
+   "q": "Once the useful parts ___, much of the remaining plant material is treated as waste.",
+   "o": [
+    "take",
+    "took",
+    "are taking",
+    "are taken",
+    "have taken"
+   ],
+   "a": 3,
+   "why": "부분들이 '떼어지는' 것이라 수동태(are taken)"
+  },
+  {
+   "q": "Consumers must also be willing ___ foods made from flowers.",
+   "o": [
+    "eat",
+    "to eat",
+    "eating",
+    "ate",
+    "eaten"
+   ],
+   "a": 1,
+   "why": "be willing to + 동사원형: 기꺼이 ~하다"
+  }
+ ],
+ "w1-mid-5": [
+  {
+   "q": "Some AI-generated proofs are so long and complex ___ humans find them extremely difficult to check.",
+   "o": [
+    "which",
+    "as",
+    "what",
+    "than",
+    "that"
+   ],
+   "a": 4,
+   "why": "so + 형용사 + that: 너무 ~해서 …하다"
+  },
+  {
+   "q": "In mathematics, a result is not accepted ___ other experts have verified every step.",
+   "o": [
+    "since",
+    "while",
+    "until",
+    "during",
+    "because"
+   ],
+   "a": 2,
+   "why": "not A until B: B하고 나서야 비로소 A하다"
+  },
+  {
+   "q": "If a machine discovers a truth ___ no human can fully understand, do we really know it?",
+   "o": [
+    "that",
+    "what",
+    "who",
+    "where",
+    "whose"
+   ],
+   "a": 0,
+   "why": "선행사 a truth를 받는 목적격 관계대명사 that (what은 선행사가 없을 때)"
+  }
+ ]
+};
+  window.SHADOW_WEEK.articles.forEach(a => { a.grammar = G[a.id] || []; });
+})();
