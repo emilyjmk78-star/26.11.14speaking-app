@@ -221,11 +221,20 @@ if (H) {
   const r = db.students[H.name]; r.progress ||= {}; r.weekly ||= {}; r.history ||= [];
   r.level = H.level; db.current = H.name; db.preview = !!H.teacher;
 }
+function starsOf(s) {
+  const t = today(); let n = 0; const missed = [];
+  W.articles.filter(a => a.level === s.level).sort((x, y) => x.day - y.day).forEach(a => {
+    const d = dateOf(a.day), p = s.progress?.[a.id];
+    if (p?.done && p.done <= d) n++;
+    else if (d < t) { n = Math.max(0, n - 1); missed.push(d); }
+  });
+  return { stars: n, missed };
+}
 function weekSum(s) {
   const list = W.articles.filter(a => a.level === s.level), ps = list.map(a => s.progress?.[a.id]).filter(Boolean);
   const rates = ps.map(p => p.solo?.best).filter(x => x != null);
   return { week: W.id, title: W.title, start: W.start, level: s.level, done: ps.filter(p => p.done).length, total: list.length,
-    stamps: ps.filter(p => p.stamp).length, avg: rates.length ? Math.round(rates.reduce((a, b) => a + b, 0) / rates.length) : null, weekly: !!s.weekly?.[W.id]?.done };
+    stamps: ps.filter(p => p.stamp).length, avg: rates.length ? Math.round(rates.reduce((a, b) => a + b, 0) / rates.length) : null, weekly: !!s.weekly?.[W.id]?.done, ...starsOf(s) };
 }
 function save() {
   const s = me(); if (s) { s.at = new Date().toISOString(); s.sum = weekSum(s); }
@@ -700,7 +709,7 @@ function statusOf(a) {
 function renderHome() {
   const s = me(), list = articlesFor(s.level), wd = weekDay();
   const wk = s.weekly?.[W.id];
-  const weeklyOpen = db.preview || wd >= 6 || list.every(a => s.progress?.[a.id]?.done);
+  const weeklyOpen = db.preview || wd >= 6 || list.every(a => s.progress?.[a.id]?.done), hasWeekly = s.level === 'mid', st = starsOf(s);
   $('app').innerHTML = `
     <h1>오늘의 쉐도잉</h1>
     <p class="muted" style="margin-top:-4px">${W.title} · ${mmdd(W.start)} ~ ${mmdd(dateOf(5))} · 하루에 한 편씩 열려요. 단계를 모두 끝내야 다음 단계로 넘어가요.</p>
@@ -712,20 +721,22 @@ function renderHome() {
         <span class="d">${DAY_KO[a.day - 1]}요일 ${mmdd(dateOf(a.day))}${td ? ' · 오늘' : ''}</span>
         <span><span class="tag ${a.genre === 'literature' ? 'lit' : ''}">${a.genre === 'literature' ? '문학' : '뉴스'}</span> <span class="small muted">${esc(a.topic)}</span></span>
         <span class="t">${esc(a.title)}</span><span class="s">${st.txt}</span></button>`; }).join('')}
-      <button class="day ${wk?.done ? 'done' : ''}" id="wkBtn" ${weeklyOpen ? '' : 'disabled'}>
+      ${hasWeekly ? `<button class="day ${wk?.done ? 'done' : ''}" id="wkBtn" ${weeklyOpen ? '' : 'disabled'}>
         <span class="d">주말 · 주간 라이팅</span><span><span class="tag">6단계</span></span>
         <span class="t">이번 주 제일 좋았던 주제로 길게 써 보기</span>
-        <span class="s">${wk?.done ? '✅ 완료' : weeklyOpen ? '▶ 시작하기' : '🔒 금요일 글까지 끝내면 열려요'}</span></button>
+        <span class="s">${wk?.done ? '✅ 완료' : weeklyOpen ? '▶ 시작하기' : '🔒 금요일 글까지 끝내면 열려요'}</span></button>` : ''}
     </div>
+    <h2>매일 완주 별 ⭐ ${st.stars}개</h2>
+    <div class="card"><p style="margin:0">그날 공부를 그날 안에 끝내면 별이 <b>하나</b> 생겨요. 밤 12시까지 못 하면 별이 <b>하나 줄어요</b>.${st.missed.length ? ` <span class="muted">(못 한 날: ${st.missed.map(mmdd).join(', ')})</span>` : ''}</p></div>
     <h2>이번 주 도장판</h2>
     <div class="card"><div class="stamps">${list.map((a, i) => { const on = s.progress?.[a.id]?.stamp; return `<div class="stamp ${on ? 'on' : ''}">${on ? `<span><b>🦒</b>${DAY_KO[i]}</span>` : DAY_KO[i]}</div>`; }).join('')}
-      <div class="stamp ${wk?.done ? 'on' : ''}">${wk?.done ? '<span><b>✍️</b>주간</span>' : '주간'}</div></div>
+      ${hasWeekly ? `<div class="stamp ${wk?.done ? 'on' : ''}">${wk?.done ? '<span><b>✍️</b>주간</span>' : '주간'}</div>` : ''}</div>
       <p class="small muted" style="margin:10px 0 0">혼자 읽기 쉐도잉율이 ${PASS}% 이상이면 도장과 폭죽! ${PASS}%가 안 돼도 전날보다 ${JUMP}% 이상 오르면 도장을 받아요.</p></div>
     ${H ? (H.teacher && !H.readOnly ? `<div class="foot">${(H.levels || []).map(k => `<button class="btn ${k === s.level ? '' : 'ghost'} sm" data-tl="${k}">${LEVELS[k].ko}로 보기</button>`).join('')}<button class="btn ghost sm" id="set">⚙️ 채점 설정</button></div>` : '')
       : '<div class="foot"><button class="btn ghost sm" id="chg">학생 바꾸기</button><button class="btn ghost sm" id="set">⚙️ 선생님 설정</button></div>'}`;
   $('app').querySelectorAll('[data-a]').forEach(b => b.onclick = () => go('lesson', b.dataset.a));
   $('app').querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { s.level = b.dataset.tl; save(); go('home'); });
-  $('wkBtn').onclick = () => go('weekly');
+  if ($('wkBtn')) $('wkBtn').onclick = () => go('weekly');
   if ($('chg')) $('chg').onclick = () => go('profile');
   if ($('set')) $('set').onclick = () => go('settings');
 }
@@ -994,19 +1005,22 @@ function soloSummary(l, prev) {
 
 /* 3단계: 독해 5문제 (보기 5개) */
 function step3(a, p, el) {
-  const q = p.quiz, checked = q.first != null;
-  el.innerHTML = `<details class="card" style="margin-bottom:14px"><summary><b>글 다시 보기</b></summary><div style="margin-top:10px">${articleHtml(a)}</div></details>
-    ${a.quiz.map((it, i) => `<div class="q card"><p>${i + 1}. ${esc(it.q)}</p>${it.ko ? `<p class="ko">${esc(it.ko)}</p>` : ''}
+  const q = p.quiz, checked = q.first != null, G = a.grammar || [], all = a.quiz.concat(G), nQ = a.quiz.length;
+  const qHtml = (it, i) => `<div class="q card"><p>${(i < nQ ? i : i - nQ) + 1}. ${esc(it.q)}</p>${it.ko ? `<p class="ko">${esc(it.ko)}</p>` : ''}
       ${it.o.map((o, j) => { let c = q.ans[i] === j ? 'sel' : ''; if (checked && q.ans[i] === j) c = j === it.a ? 'right' : 'wrong';
-        return `<button class="opt ${c}" data-q="${i}" data-o="${j}" ${checked && q.ans[i] === it.a ? 'disabled' : ''}>${'ABCDE'[j]}. ${esc(o)}</button>`; }).join('')}</div>`).join('')}
-    <div>${checked ? `<p class="notice">처음 점수: <b>${q.first} / ${a.quiz.length}</b>${q.ok ? ' · 모두 맞혔어요! ✅' : ' · 틀린 문제를 다시 골라 정답을 찾아요.'}</p>` : ''}</div>
+        return `<button class="opt ${c}" data-q="${i}" data-o="${j}" ${checked && q.ans[i] === it.a ? 'disabled' : ''}>${'ABCDE'[j]}. ${esc(o)}</button>`; }).join('')}
+      ${checked && it.why && q.ans[i] === it.a ? `<p class="small muted" style="margin:6px 0 0">💡 ${esc(it.why)}</p>` : ''}</div>`;
+  el.innerHTML = `<details class="card" style="margin-bottom:14px"><summary><b>글 다시 보기</b></summary><div style="margin-top:10px">${articleHtml(a)}</div></details>
+    <h3>📖 독해 ${nQ}문제</h3>${a.quiz.map(qHtml).join('')}
+    ${G.length ? `<h3>✏️ 문법 ${G.length}문제 <span class="small muted">· 오늘 글에 나온 문장이에요</span></h3>${G.map((it, k) => qHtml(it, nQ + k)).join('')}` : ''}
+    <div>${checked ? `<p class="notice">처음 점수: <b>${q.first} / ${all.length}</b>${q.ok ? ' · 모두 맞혔어요! ✅' : ' · 틀린 문제를 다시 골라 정답을 찾아요.'}</p>` : ''}</div>
     <p class="row"><button class="btn y" id="chk">${checked ? '다시 채점' : '채점하기'}</button></p>${nextBtn(q.ok)}`;
   el.querySelectorAll('.opt').forEach(b => b.onclick = () => { q.ans[+b.dataset.q] = +b.dataset.o; save(); step3(a, p, el); });
   $('chk').onclick = () => {
-    if (a.quiz.some((_, i) => q.ans[i] == null)) return toast('모든 문제를 골라 주세요.');
-    const right = a.quiz.filter((it, i) => q.ans[i] === it.a).length;
+    if (all.some((_, i) => q.ans[i] == null)) return toast('모든 문제를 골라 주세요.');
+    const right = all.filter((it, i) => q.ans[i] === it.a).length;
     if (q.first == null) q.first = right;
-    q.ok = right === a.quiz.length; save(); step3(a, p, el);
+    q.ok = right === all.length; save(); step3(a, p, el);
     toast(q.ok ? '모두 맞혔어요! 🎉' : `${right}개 맞혔어요. 빨간 문제를 다시 풀어 봐요.`);
   };
   $('next').onclick = () => finishStep(a, p, 3);
@@ -1139,10 +1153,12 @@ function reportText(s, name) {
     (p.thinkFb || []).concat(p.writeFb || []).forEach(f => gram += f?.grammar?.length || 0);
     lines.push(`${DAY_KO[a.day - 1]} ${a.title}${p.done ? '' : ' (진행 중)'}`);
     lines.push(`   듣기 ${Math.min(p.listens || 0, 3)}/3 · 쉐도잉율 ${p.solo?.best ?? '-'}%${p.stamp ? ' 🎖' : ''}${l?.scores?.pron ? ` (발음 ${l.scores.pron} · 강세 ${l.scores.stress ?? '-'} · 억양 ${l.scores.into ?? '-'})` : ''}`);
-    lines.push(`   독해 ${p.quiz?.first ?? '-'}/5 · Thinking ${(p.thinkFb || []).map(vShort).join('') || '-'} · Writing ${vShort(p.writeFb?.[0])}`);
+    lines.push(`   독해·문법 ${p.quiz?.first ?? '-'}/${a.quiz.length + (a.grammar || []).length} · Thinking ${(p.thinkFb || []).map(vShort).join('') || '-'} · Writing ${vShort(p.writeFb?.[0])}`);
   }
   const wk = s.weekly?.[W.id];
-  lines.push('', `이번 주 도장 ${st}개${wk?.done ? ' + 주간 라이팅 도장' : ''} · 평균 쉐도잉율 ${rates.length ? Math.round(rates.reduce((x, y) => x + y, 0) / rates.length) + '%' : '-'}`);
+  const so = starsOf(s);
+  lines.push('', `매일 완주 별 ⭐ ${so.stars}개${so.missed.length ? ` (못 한 날 ${so.missed.map(mmdd).join(', ')})` : ''}`);
+  lines.push(`이번 주 도장 ${st}개${wk?.done ? ' + 주간 라이팅 도장' : ''} · 평균 쉐도잉율 ${rates.length ? Math.round(rates.reduce((x, y) => x + y, 0) / rates.length) + '%' : '-'}`);
   lines.push(`혼자 읽기에서 고칠 점: 발음 ${cnt.pron} · 강세 ${cnt.stress} · 억양 ${cnt.into} · 안 읽음 ${cnt.skip}`);
   const top = Object.entries(words).sort((x, y) => y[1] - x[1]).slice(0, 6).map(x => x[0]);
   if (top.length) lines.push(`연습할 단어: ${top.join(', ')}`);

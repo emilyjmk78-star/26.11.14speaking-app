@@ -2262,6 +2262,7 @@ function alertView(){
        +'<div class="acts"><button class="btn main" data-act="pcopy" data-v="'+r.s.id+'|'+w.dls+'">메시지 복사</button><button class="btn" data-act="psent" data-v="'+r.s.id+'|'+w.dls+'">'+(sent?'보냄 취소':'보냈어요')+'</button></div></div>'}).join('')+'</div>'};
   return dataWarn()+'<h2>부모님 알림</h2><p class="meta">학생이 정한 요일까지 객관식 시험을 끝까지(모든 단계) 보지 않으면 여기에 뜹니다. 틀린 개수는 상관없어요. 복사해서 부모님께 카톡으로 보내고 "보냈어요"를 눌러 두세요. (월~일 기준으로 매주 새로 계산해요.)</p>'
    +msgBox(/복사했/)
+   +shAlertHtml()
    +(rows.length?'<h3>보낼 알림 '+rows.length+'명</h3>'+rows.map(card).join(''):'<p class="fb ok">지금 보낼 알림이 없어요. 👍</p>')
    +(okL.length?'<h3>이번 주 잘하고 있는 학생</h3><div class="chips">'+okL.map(r=>'<span class="pill p-lr">'+esc(r.s.name)+' · '+r.wk.map(lab).join(' ')+'</span>').join('')+'</div>':'')
    +(none.length?'<h3>요일 미설정</h3><div class="chips">'+none.map(s=>'<span class="pill p-no">'+esc(s.name)+'</span>').join('')+'</div>':'');
@@ -2636,7 +2637,31 @@ function shPushKey(k,force){
   return Promise.all(todo.map(s=>setDoc(doc(fdb,'users',s.uid),{aiKey:k},{merge:true}).then(()=>{s.aiKey=k;ok++}).catch(e=>{bad++;failed.push(s.name||'?');code=(e&&e.code)||'오류'}))).then(()=>{shSyncing=false;if(bad)S.shMsg='전달하지 못한 학생: '+failed.join(', ')+' ('+code+')';return[ok,bad]});
 }
 function shLvOf(s,div){const l=s&&s.shLv;if(div==='mid')return l==='mid'||!l?'mid':'';return l==='low'||l==='high'?l:(l==='mid'?'':null)}
-function shSumHtml(sm){if(!sm)return'<span class="meta">아직 시작 안 함</span>';return '<span class="meta">'+esc(sm.title||'')+' · 완료 '+sm.done+'/'+sm.total+'편 · 도장 '+sm.stamps+'개'+(sm.avg!=null?' · 평균 쉐도잉율 '+sm.avg+'%':'')+(sm.weekly?' · 주간 라이팅 ✅':'')+'</span>'}
+/* 매일 완주 별: 그날 안에 끝내면 +1, 그날 밤 12시까지 안 하면 -1 (0 아래로는 안 내려가요). 글이 있는 주(SH_WEEKS)만 셉니다 — 새 주를 올리면 숫자를 늘려 주세요 */
+const SH_WEEKS=1,SH_DAYK=['월','화','수','목','금'];
+const shAdd=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+function shStars(s){
+  const lv=s&&s.shLv,pr=(s&&s.shadow&&s.shadow.progress)||{},t=today();let n=0;const missed=[];
+  if(!lv)return{stars:0,missed};
+  for(let w=1;w<=SH_WEEKS;w++)for(let d=1;d<=5;d++){const dt=shAdd(SH_START,(w-1)*7+d-1);if(dt>t)break;const p=pr['w'+w+'-'+lv+'-'+d];
+    if(p&&p.done&&p.done<=dt)n++;else if(dt<t){n=Math.max(0,n-1);missed.push(dt)}}
+  return{stars:n,missed};
+}
+const shMD=d=>(+d.slice(5,7))+'월 '+(+d.slice(8))+'일('+SH_DAYK[(new Date(d+'T00:00:00Z').getUTCDay()+6)%7]+')';
+const shSentK=(s,d)=>'ej_shsent_'+s.uid+'_'+d;
+const shIsSent=(s,d)=>{try{return !!localStorage.getItem(shSentK(s,d))}catch(e){return false}};
+function shParentMsg(s,d){const st=shStars(s);return '[EJ English] 안녕하세요, '+s.name+' 학부모님.\n'+s.name+'(이)가 '+shMD(d)+' 영어 쉐도잉을 그날 안에 하지 못했어요.\n오늘은 꼭 함께 챙겨 주세요! 🙏\n\n지금 매일 완주 별: ⭐ '+st.stars+'개\n(하루 빠지면 별이 1개 줄어요. 지난 글도 열려 있어서 늦게라도 해 두면 공부는 이어져요.)'}
+function shAlertHtml(){
+  if(today()<=SH_START)return'';
+  const y=shAdd(today(),-1),rows=[];
+  DB.students.forEach(s=>{const st=shStars(s);st.missed.filter(d=>d===y||!shIsSent(s,d)).forEach(d=>rows.push({s,d,st}))});
+  rows.sort((a,b)=>a.d<b.d?1:-1);
+  const card=r=>{const sent=shIsSent(r.s,r.d);return '<div class="alcard"><div class="row"><b>'+esc(r.s.name)+'</b><span class="meta">'+shMD(r.d)+' 안 함 · ⭐ '+r.st.stars+'개'+(sent?' · <b>보냄 ✓</b>':'')+'</span></div>'
+    +'<pre class="msgpre">'+esc(shParentMsg(r.s,r.d))+'</pre><div class="acts"><button class="btn main" data-act="shpcopy" data-v="'+r.s.uid+'|'+r.d+'">메시지 복사</button><button class="btn" data-act="shpsent" data-v="'+r.s.uid+'|'+r.d+'">'+(sent?'보냄 취소':'보냈어요')+'</button></div></div>'};
+  return '<h3>📰 쉐도잉 안 한 학생 '+rows.length+'건</h3><p class="meta">그날 밤 12시까지 그날 쉐도잉을 끝내지 않으면 다음 날 여기에 떠요. 복사해서 카톡으로 보내고 "보냈어요"를 눌러 두세요. (보낸 알림은 다음 날부터 숨겨져요)</p>'
+    +(rows.length?rows.map(card).join(''):'<p class="fb ok">어제까지 모두 했어요. 👍</p>');
+}
+function shSumHtml(sm,s){if(!sm)return'<span class="meta">아직 시작 안 함</span>';const st=s?shStars(s):null;return '<span class="meta">'+esc(sm.title||'')+' · 완료 '+sm.done+'/'+sm.total+'편'+(st?' · ⭐ '+st.stars+'개':'')+' · 도장 '+sm.stamps+'개'+(sm.avg!=null?' · 평균 쉐도잉율 '+sm.avg+'%':'')+(sm.weekly?' · 주간 라이팅 ✅':'')+'</span>'}
 /* 쉐도잉 열기: opt={name,uid,level,levels,teacher,readOnly,data,view} */
 function shOpen(opt){
   const old=document.getElementById('shov');if(old)old.remove();
@@ -2664,7 +2689,7 @@ function shStudentCard(){
   if(lv===''){return '<div class="authbox"><b>📰 오늘의 쉐도잉</b><p class="meta" style="margin:0">내 쉐도잉은 '+(me.shLv==='mid'?'🎓 중등부':'🌱 초등부')+' Speaking에 있어요.</p><div class="acts"><button class="btn main" data-act="nav" data-v="'+(me.shLv==='mid'?'mid':'el')+':spk">그쪽으로 가기</button></div></div>'}
   if(lv===null){return '<div class="authbox"><b>📰 오늘의 쉐도잉</b><p class="meta" style="margin:0">매일 짧은 영어 기사를 듣고 따라 읽어요. 처음 한 번만 내 레벨을 골라 주세요. (선생님이 바꿀 수 있어요)</p><div class="acts"><button class="btn main" data-act="shlv" data-v="low">🌱 초등 저학년</button><button class="btn main" data-act="shlv" data-v="high">🌳 초등 고학년</button></div></div>'}
   const before=today()<SH_START;
-  return '<div class="authbox"><b>📰 오늘의 쉐도잉 · '+SHLV[lv]+'</b><p class="meta" style="margin:0">듣기 3번 → 따라 말하기 → 독해 → Thinking → Writing. 월~금 매일 한 편씩 열려요.</p>'+(before?'<p class="fb ok" style="margin:0">📅 <b>1월 4일(월)</b>부터 시작해요! 그때 첫 글이 열려요.</p>':shSumHtml(sm&&sm.level===lv?sm:null))
+  return '<div class="authbox"><b>📰 오늘의 쉐도잉 · '+SHLV[lv]+'</b><p class="meta" style="margin:0">듣기 3번 → 따라 말하기 → 독해 → Thinking → Writing. 월~금 매일 한 편씩 열려요.</p>'+(before?'<p class="fb ok" style="margin:0">📅 <b>1월 4일(월)</b>부터 시작해요! 그때 첫 글이 열려요.</p>':shSumHtml(sm&&sm.level===lv?sm:null,me))
     +(shKey()?'':'<p class="fb bad" style="margin:0">선생님이 아직 AI 채점 키를 넣지 않았어요. 선생님께 알려 주세요.</p>')
     +'<div class="acts"><button class="btn main" data-act="shgo">📰 쉐도잉 시작</button>'+(sm?'<button class="btn" data-act="shrec">기록 보기</button>':'')+'</div></div>';
 }
@@ -2686,13 +2711,16 @@ function shTeacherCard(){
       +'</div><div class="acts" style="gap:6px">'+(el?[['low','저학년'],['high','고학년'],['mid','중등']]:[['mid','중등'],['low','초등 저학년'],['high','초등 고학년']]).map(x=>'<button type="button" class="btn'+(cur===x[0]?' main':'')+'" style="padding:6px 12px;font-size:14px" data-act="shset" data-v="'+s.uid+':'+x[0]+'">'+(cur===x[0]?'✓ ':'')+x[1]+'</button>').join('')+'</div>'
       +(S.shSt&&S.shSt[s.uid]?'<p class="meta" style="margin:2px 0;font-weight:700">'+esc(S.shSt[s.uid])+'</p>':'')
       +(cur?'':'<p class="meta" style="margin:2px 0">⬆ 레벨을 눌러 정해 주세요'+(el?' (안 정하면 학생이 처음 들어올 때 직접 골라요)':'')+'</p>')
-      +'<div class="row">'+shSumHtml(sm)+(s.shadow?'<button class="btn link" data-act="shview" data-v="'+s.uid+'">기록·학부모 리포트</button>':'')+'</div></div>'}).join('')+'</div>':'<p class="meta">학생이 없어요.</p>')
+      +'<div class="row">'+shSumHtml(sm,s)+(s.shadow?'<button class="btn link" data-act="shview" data-v="'+s.uid+'">기록·학부모 리포트</button>':'')+'</div></div>'}).join('')+'</div>':'<p class="meta">학생이 없어요.</p>')
     +'</div>';
 }
 function shAct(a,v){
   if(a==='shgo'||a==='shrec'){const me=stu(S.user.id);const lv=shLvOf(me,S.div);if(!lv)return;shOpen({name:me.name,uid:S.user.uid,level:lv,data:me.shadow||null,view:a==='shrec'?'records':''});return}
   if(a==='shlv'){const me=stu(S.user.id);me.shLv=v;setDoc(doc(fdb,'users',S.user.uid),{shLv:v},{merge:true}).catch(()=>{});render();return}
   if(a==='shtry'){shOpen({name:'원장 체험',uid:'__T',level:v,levels:S.div==='mid'?['mid']:['low','high'],teacher:true,data:null});return}
+  if(a==='shpcopy'||a==='shpsent'){const q=String(v).split('|'),s=DB.students.find(x=>x.uid===q[0]);if(!s)return;
+    if(a==='shpcopy'){copyText(shParentMsg(s,q[1])).then(o=>{S.cmsg=o?'복사했어요. 카톡에 붙여넣으세요.':'복사하지 못했어요.';render()});return}
+    try{shIsSent(s,q[1])?localStorage.removeItem(shSentK(s,q[1])):localStorage.setItem(shSentK(s,q[1]),'1')}catch(e){}render();return}
   if(a==='shview'){const s=DB.students.find(x=>x.uid===v);if(!s)return;shOpen({name:s.name,uid:s.uid,level:(s.shadow&&s.shadow.level)||s.shLv||'low',teacher:true,readOnly:true,data:s.shadow,view:'records'});return}
   if(a==='shset'){const q=String(v).split(':'),s=DB.students.find(x=>x.uid===q[0]);if(!s){S.shSt={};S.shSt[q[0]]='❌ 학생을 찾지 못했어요. 새로고침해 주세요.';render();return}
     const want=q[1];S.shSt=S.shSt||{};S.shSt[s.uid]='저장 중…';S.shWant=S.shWant||{};S.shWant[s.uid]=want;render();
