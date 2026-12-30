@@ -9,7 +9,6 @@ import crypto from 'node:crypto';
 export const SH_START = '2027-01-04';
 export const PROJECT = 'ej-english-76dc7';
 export const TEACHER_EMAIL = 'teacher@ej-english.app';
-const WEB_KEY = 'AIzaSyCJ3tO5YDSwhJrQ1YLm4vLIC22gK5FgY-o';   // 앱(index.html)에 이미 공개돼 있는 Firebase 웹 키 — 로그인 확인용
 
 export const env = k => (process.env[k] || '').trim();
 export function missingEnv() {
@@ -141,10 +140,21 @@ export async function runOnce({ dry = false, base = env('URL'), fetchFn = fetch,
   return { now, missing: miss, rows };
 }
 
-/* 원장님 로그인 확인 (Firebase ID 토큰) */
-export async function verifyTeacher(idToken, fetchFn = fetch) {
-  if (!idToken) return false;
-  const r = await fetchFn('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + WEB_KEY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken }) });
-  const j = await r.json().catch(() => ({}));
-  return !!(r.ok && j.users?.[0]?.email === TEACHER_EMAIL);
+/* 원장님 로그인 확인: Firebase ID 토큰의 서명을 구글 공개 인증서로 직접 확인해요 (API 키 필요 없음) */
+let CERTS = null, CERTS_AT = 0;
+export async function verifyTeacher(idToken, fetchFn = fetch, nowSec = Math.floor(Date.now() / 1000)) {
+  try {
+    const [h, b, sg] = String(idToken || '').split('.'); if (!sg) return false;
+    const head = JSON.parse(Buffer.from(h, 'base64url')), body = JSON.parse(Buffer.from(b, 'base64url'));
+    if (head.alg !== 'RS256') return false;
+    if (body.aud !== PROJECT || body.iss !== 'https://securetoken.google.com/' + PROJECT) return false;
+    if (!(body.exp > nowSec) || !(body.iat <= nowSec + 300)) return false;
+    if (body.email !== TEACHER_EMAIL) return false;
+    if (!CERTS || Date.now() - CERTS_AT > 3600e3) {
+      const r = await fetchFn('https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com');
+      CERTS = await r.json(); CERTS_AT = Date.now();
+    }
+    const pem = CERTS[head.kid]; if (!pem) return false;
+    return crypto.createVerify('RSA-SHA256').update(h + '.' + b).verify(pem, Buffer.from(sg, 'base64url'));
+  } catch { return false; }
 }
