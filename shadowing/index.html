@@ -745,6 +745,7 @@ function renderHome() {
 const art = () => W.articles.find(a => a.id === view.aid);
 function renderLesson() {
   const a = art(), p = prog(a.id);
+  if (!p.started && !db.preview) { p.started = new Date().toISOString(); save(); }   // 문자 알림: 그날 시작했는지 서버가 봐요
   const cur = view.sub.step || Math.min(p.step, 5); view.sub.step = cur;
   $('app').innerHTML = `
     <p class="small muted" style="margin:0">${DAY_KO[a.day - 1]}요일 · <span class="tag ${a.genre === 'literature' ? 'lit' : ''}">${a.genre === 'literature' ? '문학' : '뉴스'}</span> ${esc(a.source)}</p>

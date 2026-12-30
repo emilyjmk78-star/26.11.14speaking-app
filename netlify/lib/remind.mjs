@@ -1,0 +1,150 @@
+/* 쉐도잉 문자 알림 — 학생마다 정한 시간(shTime) + 여유 시간이 지나도 그날 쉐도잉을 시작하지 않았으면
+   학부모님(parentPhone)께 문자를 한 번 보냅니다. 필요한 Netlify 환경 변수:
+   FIREBASE_SA_JSON  Firebase 서비스 계정 키(JSON 전체)
+   SOLAPI_API_KEY, SOLAPI_API_SECRET  솔라피 API 키
+   SOLAPI_FROM       솔라피에 등록한 발신번호 (원장님 휴대폰)
+   SH_GRACE_MIN      (선택) 정한 시간에서 몇 분 지나면 보낼지. 기본 60 */
+import crypto from 'node:crypto';
+
+export const SH_START = '2027-01-04';
+export const PROJECT = 'ej-english-76dc7';
+export const TEACHER_EMAIL = 'teacher@ej-english.app';
+const WEB_KEY = 'AIzaSyCJ3tO5YDSwhJrQ1YLm4vLIC22gK5FgY-o';   // 앱(index.html)에 이미 공개돼 있는 Firebase 웹 키 — 로그인 확인용
+
+export const env = k => (process.env[k] || '').trim();
+export function missingEnv() {
+  return ['FIREBASE_SA_JSON', 'SOLAPI_API_KEY', 'SOLAPI_API_SECRET', 'SOLAPI_FROM'].filter(k => !env(k));
+}
+
+/* ---- 서울 시간 ---- */
+export function seoulNow(ms = Date.now()) {
+  const d = new Date(ms + 9 * 3600e3);
+  return { date: d.toISOString().slice(0, 10), min: d.getUTCHours() * 60 + d.getUTCMinutes(), dow: d.getUTCDay() };
+}
+const seoulDateOf = iso => seoulNow(Date.parse(iso)).date;
+const dayNum = d => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5);
+export const hm = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+export const koTime = t => { const m = hm(t); if (m == null) return t; const h = Math.floor(m / 60), mm = m % 60; return (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + '시' + (mm ? ' ' + mm + '분' : ''); };
+
+/* 오늘이 쉐도잉 날이면 { week, day } (월=1 … 금=5), 아니면 null */
+export function lessonDay(date) {
+  const diff = dayNum(date) - dayNum(SH_START);
+  if (diff < 0) return null;
+  const week = Math.floor(diff / 7) + 1, day = diff % 7 + 1;
+  return day <= 5 ? { week, day } : null;
+}
+
+/* ---- Google 인증 (서비스 계정) ---- */
+const b64u = b => Buffer.from(b).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+export async function googleToken(saJson, fetchFn = fetch) {
+  const sa = typeof saJson === 'string' ? JSON.parse(saJson) : saJson, now = Math.floor(Date.now() / 1000);
+  const head = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const body = b64u(JSON.stringify({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
+  const sig = b64u(crypto.createSign('RSA-SHA256').update(head + '.' + body).sign(sa.private_key));
+  const r = await fetchFn('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + head + '.' + body + '.' + sig });
+  const j = await r.json(); if (!j.access_token) throw new Error('Google 인증 실패: ' + (j.error_description || j.error || r.status));
+  return j.access_token;
+}
+
+/* ---- Firestore REST ---- */
+const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+export function fromFs(v) {
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return +v.integerValue;
+  if ('doubleValue' in v) return v.doubleValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('timestampValue' in v) return v.timestampValue;
+  if ('nullValue' in v) return null;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fromFs);
+  if ('mapValue' in v) { const o = {}; for (const [k, x] of Object.entries(v.mapValue.fields || {})) o[k] = fromFs(x); return o; }
+  return null;
+}
+const toFs = o => ({ mapValue: { fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'boolean' ? { booleanValue: v } : { stringValue: String(v) }])) } });
+export async function listUsers(token, fetchFn = fetch) {
+  const out = []; let page = '';
+  do {
+    const r = await fetchFn(FS + '/users?pageSize=300' + (page ? '&pageToken=' + encodeURIComponent(page) : ''), { headers: { authorization: 'Bearer ' + token } });
+    const j = await r.json(); if (!r.ok) throw new Error('학생 목록을 읽지 못했어요: ' + (j.error?.message || r.status));
+    for (const d of j.documents || []) out.push({ uid: d.name.split('/').pop(), ...fromFs({ mapValue: { fields: d.fields || {} } }) });
+    page = j.nextPageToken || '';
+  } while (page);
+  return out;
+}
+export async function markSent(token, uid, rec, fetchFn = fetch) {
+  const r = await fetchFn(FS + '/users/' + encodeURIComponent(uid) + '?updateMask.fieldPaths=shSmsLast', { method: 'PATCH', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+    body: JSON.stringify({ fields: { shSmsLast: toFs(rec) } }) });
+  if (!r.ok) throw new Error('보낸 기록 저장 실패: ' + r.status);
+}
+
+/* ---- 누구에게 보낼지 ---- */
+export const phoneOk = p => /^01[016789]\d{7,8}$/.test(String(p || '').replace(/\D/g, ''));
+export function started(p, date) {
+  if (!p) return false;
+  return !!(p.done || p.listens > 0 || p.step > 1 || (p.started && seoulDateOf(p.started) === date));
+}
+export function msgText(s, date) {
+  // 짧은 문자(90바이트, 18원) 안에 들어가게: 이름이 3글자, 시간이 '오후 10시 30분'이어도 85바이트
+  return `[EJ영어] ${s.name} 학생, 오늘 ${koTime(s.shTime)} 쉐도잉 아직 시작 전이에요. 확인 부탁드려요!`;
+}
+/* hasWeek(n): 그 주 글이 사이트에 올라가 있는지 */
+export async function decide(users, now, hasWeek, graceMin = 60) {
+  const L = lessonDay(now.date), rows = [];
+  for (const s of users) {
+    if (!s.shLv || !s.name) continue;
+    const row = { uid: s.uid, name: s.name, time: s.shTime || '', phone: s.parentPhone ? String(s.parentPhone).replace(/\D/g, '') : '' };
+    const why = r => rows.push({ ...row, send: false, why: r });
+    if (!L) { why('오늘은 쉐도잉 날이 아니에요'); continue; }
+    if (!(await hasWeek(L.week))) { why(`${L.week}주차 글이 아직 없어요`); continue; }
+    if (s.smsOff) { why('문자 끔'); continue; }
+    if (hm(s.shTime) == null) { why('시간 안 정함'); continue; }
+    if (!phoneOk(s.parentPhone)) { why('학부모 번호 없음'); continue; }
+    const aid = `w${L.week}-${s.shLv}-${L.day}`, p = s.shadow?.progress?.[aid];
+    if (started(p, now.date)) { why(p?.done ? '오늘 끝냄 ✓' : '오늘 시작함 ✓'); continue; }
+    if (s.shSmsLast?.date === now.date) { why('오늘 이미 문자 보냄'); continue; }
+    const due = hm(s.shTime) + graceMin;
+    if (now.min < due) { why(`${Math.floor(due / 60)}:${String(due % 60).padStart(2, '0')} 이후에 확인해요`); continue; }
+    rows.push({ ...row, send: true, why: '아직 시작 안 함 → 문자 보냄', text: msgText(s, now.date) });
+  }
+  return rows;
+}
+
+/* ---- 솔라피 ---- */
+export function solapiAuth(key, secret, date = new Date().toISOString(), salt = crypto.randomBytes(16).toString('hex')) {
+  const sig = crypto.createHmac('sha256', secret).update(date + salt).digest('hex');
+  return `HMAC-SHA256 apiKey=${key}, date=${date}, salt=${salt}, signature=${sig}`;
+}
+export async function sendSms(list, fetchFn = fetch) {
+  const from = env('SOLAPI_FROM').replace(/\D/g, '');
+  const r = await fetchFn('https://api.solapi.com/messages/v4/send-many/detail', { method: 'POST',
+    headers: { authorization: solapiAuth(env('SOLAPI_API_KEY'), env('SOLAPI_API_SECRET')), 'content-type': 'application/json' },
+    body: JSON.stringify({ messages: list.map(m => ({ to: m.to.replace(/\D/g, ''), from, text: m.text })) }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('솔라피 발송 실패: ' + (j.errorMessage || j.message || r.status));
+  const failed = (j.failedMessageList || []).map(f => f.to);
+  return { ok: list.filter(m => !failed.includes(m.to.replace(/\D/g, ''))).length, failed, raw: j.groupInfo?.count };
+}
+
+/* ---- 한 번 돌리기 (예약 실행 + 원장님 "지금 확인") ---- */
+export async function runOnce({ dry = false, base = env('URL'), fetchFn = fetch, ms = Date.now() } = {}) {
+  const miss = missingEnv(); if (miss.length && !dry) throw new Error('Netlify 환경 변수가 없어요: ' + miss.join(', '));
+  if (!env('FIREBASE_SA_JSON')) throw new Error('Netlify 환경 변수가 없어요: FIREBASE_SA_JSON');
+  const token = await googleToken(env('FIREBASE_SA_JSON'), fetchFn), users = await listUsers(token, fetchFn), now = seoulNow(ms);
+  const weeks = {}, hasWeek = async n => (weeks[n] ??= base ? (await fetchFn(`${base}/shadowing/week${n}.js`, { method: 'HEAD' })).ok : n === 1);
+  const rows = await decide(users, now, hasWeek, +env('SH_GRACE_MIN') || 60), todo = rows.filter(r => r.send);
+  if (!dry && todo.length) {
+    const res = await sendSms(todo.map(r => ({ to: r.phone, text: r.text })), fetchFn);
+    for (const r of todo) { const ok = !res.failed.includes(r.phone); r.why = ok ? '문자 보냄 ✓' : '문자 실패 ✗';
+      if (ok) await markSent(token, r.uid, { date: now.date, at: new Date(ms).toISOString(), to: r.phone }, fetchFn); }
+  }
+  return { now, missing: miss, rows };
+}
+
+/* 원장님 로그인 확인 (Firebase ID 토큰) */
+export async function verifyTeacher(idToken, fetchFn = fetch) {
+  if (!idToken) return false;
+  const r = await fetchFn('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + WEB_KEY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken }) });
+  const j = await r.json().catch(() => ({}));
+  return !!(r.ok && j.users?.[0]?.email === TEACHER_EMAIL);
+}
