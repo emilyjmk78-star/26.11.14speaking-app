@@ -1,9 +1,11 @@
-/* 쉐도잉 문자 알림 — 학생마다 정한 시간(shTime) + 여유 시간이 지나도 그날 쉐도잉을 시작하지 않았으면
-   학부모님(parentPhone)께 문자를 한 번 보냅니다. 필요한 Netlify 환경 변수:
-   FIREBASE_SA_JSON  Firebase 서비스 계정 키(JSON 전체)
-   SOLAPI_API_KEY, SOLAPI_API_SECRET  솔라피 API 키
-   SOLAPI_FROM       솔라피에 등록한 발신번호 (원장님 휴대폰)
-   SH_GRACE_MIN      (선택) 정한 시간에서 몇 분 지나면 보낼지. 기본 60 */
+/* 쉐도잉 알림 — 학생마다 정한 시간(shTime) + 여유 시간이 지나도 그날 쉐도잉을 시작하지 않았으면
+   원장님 카카오톡 '나와의 채팅'으로 알림을 한 번 보냅니다 (학부모님께 보낼 문장 포함).
+   (솔라피 문자는 2026-11부터 고정 IP 가 필요해서 Netlify 에서는 쓸 수 없어요. sendSms 는 나중을 위해 남겨 둬요.)
+   필요한 Netlify 환경 변수:
+   FIREBASE_SA_JSON     Firebase 서비스 계정 키(JSON 전체)
+   KAKAO_REST_KEY       카카오 디벨로퍼스 앱의 REST API 키
+   KAKAO_CLIENT_SECRET  (선택) 카카오 앱에서 Client Secret 을 켰다면 그 값
+   SH_GRACE_MIN         (선택) 정한 시간에서 몇 분 지나면 보낼지. 기본 60 */
 import crypto from 'node:crypto';
 
 export const SH_START = '2027-01-04';
@@ -12,7 +14,7 @@ export const TEACHER_EMAIL = 'teacher@ej-english.app';
 
 export const env = k => (process.env[k] || '').trim();
 export function missingEnv() {
-  return ['FIREBASE_SA_JSON', 'SOLAPI_API_KEY', 'SOLAPI_API_SECRET', 'SOLAPI_FROM'].filter(k => !env(k));
+  return ['FIREBASE_SA_JSON', 'KAKAO_REST_KEY'].filter(k => !env(k));
 }
 
 /* ---- 서울 시간 ---- */
@@ -77,6 +79,53 @@ export async function markSent(token, uid, rec, fetchFn = fetch) {
   if (!r.ok) throw new Error('보낸 기록 저장 실패: ' + r.status);
 }
 
+export async function getDoc(token, path, fetchFn = fetch) {
+  const r = await fetchFn(FS + '/' + path, { headers: { authorization: 'Bearer ' + token } });
+  if (r.status === 404) return null; const j = await r.json(); if (!r.ok) throw new Error('읽기 실패: ' + (j.error?.message || r.status));
+  return fromFs({ mapValue: { fields: j.fields || {} } });
+}
+export async function setDoc(token, path, obj, fetchFn = fetch) {
+  const r = await fetchFn(FS + '/' + path, { method: 'PATCH', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify({ fields: toFs(obj).mapValue.fields }) });
+  if (!r.ok) throw new Error('저장 실패: ' + r.status);
+}
+
+/* ---- 카카오톡 나에게 보내기 ---- */
+const KAKAO_DOC = 'server/kakao';
+const form = o => Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+const stateKey = () => crypto.createHash('sha256').update('ej-kakao-state:' + env('FIREBASE_SA_JSON')).digest();
+export function makeState(ms = Date.now()) { const t = String(ms), n = crypto.randomBytes(8).toString('hex'), sig = crypto.createHmac('sha256', stateKey()).update(t + '.' + n).digest('hex'); return t + '.' + n + '.' + sig; }
+export function checkState(st, ms = Date.now()) {
+  const [t, n, sig] = String(st || '').split('.'); if (!sig) return false;
+  const want = crypto.createHmac('sha256', stateKey()).update(t + '.' + n).digest('hex');
+  return want.length === sig.length && crypto.timingSafeEqual(Buffer.from(want), Buffer.from(sig)) && ms - +t < 15 * 60e3 && ms >= +t;
+}
+export const kakaoRedirect = origin => origin + '/.netlify/functions/kakao-auth';
+export const kakaoAuthUrl = origin => 'https://kauth.kakao.com/oauth/authorize?' + form({ client_id: env('KAKAO_REST_KEY'), redirect_uri: kakaoRedirect(origin), response_type: 'code', scope: 'talk_message', state: makeState() });
+async function kakaoToken(params, fetchFn) {
+  const r = await fetchFn('https://kauth.kakao.com/oauth/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded;charset=utf-8' },
+    body: form({ client_id: env('KAKAO_REST_KEY'), client_secret: env('KAKAO_CLIENT_SECRET'), ...params }) });
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j.access_token) throw new Error('카카오 인증 실패: ' + (j.error_description || j.error || r.status));
+  return j;
+}
+export async function kakaoConnect(token, code, origin, fetchFn = fetch) {
+  const j = await kakaoToken({ grant_type: 'authorization_code', redirect_uri: kakaoRedirect(origin), code }, fetchFn);
+  if (!j.refresh_token) throw new Error('카카오에서 연결 정보를 받지 못했어요.');
+  await setDoc(token, KAKAO_DOC, { refresh: j.refresh_token, at: new Date().toISOString(), origin }, fetchFn);
+  return j.access_token;
+}
+export async function kakaoAccess(token, fetchFn = fetch) {
+  const d = await getDoc(token, KAKAO_DOC, fetchFn); if (!d?.refresh) throw new Error('카카오 연결이 아직 안 됐어요. 앱에서 "카카오 연결하기"를 눌러 주세요.');
+  const j = await kakaoToken({ grant_type: 'refresh_token', refresh_token: d.refresh }, fetchFn);
+  if (j.refresh_token && j.refresh_token !== d.refresh) await setDoc(token, KAKAO_DOC, { ...d, refresh: j.refresh_token, at: new Date().toISOString() }, fetchFn);   // 카카오가 새 연결 정보를 주면 바꿔 저장 (2달마다 자동 연장)
+  return { access: j.access_token, origin: d.origin || env('URL') };
+}
+export async function kakaoMemo(access, text, link, fetchFn = fetch) {
+  const tpl = { object_type: 'text', text: text.slice(0, 200), link: { web_url: link, mobile_web_url: link }, button_title: '앱 열기' };
+  const r = await fetchFn('https://kapi.kakao.com/v2/api/talk/memo/default/send', { method: 'POST', headers: { authorization: 'Bearer ' + access, 'content-type': 'application/x-www-form-urlencoded;charset=utf-8' }, body: form({ template_object: JSON.stringify(tpl) }) });
+  const j = await r.json().catch(() => ({})); if (!r.ok || j.result_code !== 0) throw new Error('카톡 보내기 실패: ' + (j.msg || r.status));
+}
+export const kakaoText = r => `⏰ ${r.name} 학생이 ${koTime(r.time)} 쉐도잉을 아직 시작 안 했어요.\n\n👇 학부모님께 보낼 문장 (길게 눌러 복사)\n${r.text}`;
+
 /* ---- 누구에게 보낼지 ---- */
 export const phoneOk = p => /^01[016789]\d{7,8}$/.test(String(p || '').replace(/\D/g, ''));
 export function started(p, date) {
@@ -98,13 +147,12 @@ export async function decide(users, now, hasWeek, graceMin = 60) {
     if (!(await hasWeek(L.week))) { why(`${L.week}주차 글이 아직 없어요`); continue; }
     if (s.smsOff) { why('문자 끔'); continue; }
     if (hm(s.shTime) == null) { why('시간 안 정함'); continue; }
-    if (!phoneOk(s.parentPhone)) { why('학부모 번호 없음'); continue; }
     const aid = `w${L.week}-${s.shLv}-${L.day}`, p = s.shadow?.progress?.[aid];
     if (started(p, now.date)) { why(p?.done ? '오늘 끝냄 ✓' : '오늘 시작함 ✓'); continue; }
-    if (s.shSmsLast?.date === now.date) { why('오늘 이미 문자 보냄'); continue; }
+    if (s.shSmsLast?.date === now.date) { why('오늘 이미 알림 보냄'); continue; }
     const due = hm(s.shTime) + graceMin;
     if (now.min < due) { why(`${Math.floor(due / 60)}:${String(due % 60).padStart(2, '0')} 이후에 확인해요`); continue; }
-    rows.push({ ...row, send: true, why: '아직 시작 안 함 → 문자 보냄', text: msgText(s, now.date) });
+    rows.push({ ...row, send: true, why: '아직 시작 안 함 → 알림 보냄', text: msgText(s, now.date) });
   }
   return rows;
 }
@@ -132,12 +180,17 @@ export async function runOnce({ dry = false, base = env('URL'), fetchFn = fetch,
   const token = await googleToken(env('FIREBASE_SA_JSON'), fetchFn), users = await listUsers(token, fetchFn), now = seoulNow(ms);
   const weeks = {}, hasWeek = async n => (weeks[n] ??= base ? (await fetchFn(`${base}/shadowing/week${n}.js`, { method: 'HEAD' })).ok : n === 1);
   const rows = await decide(users, now, hasWeek, +env('SH_GRACE_MIN') || 60), todo = rows.filter(r => r.send);
+  let kakao = null;
+  try { kakao = !!(await getDoc(token, KAKAO_DOC, fetchFn))?.refresh; } catch { kakao = false; }
   if (!dry && todo.length) {
-    const res = await sendSms(todo.map(r => ({ to: r.phone, text: r.text })), fetchFn);
-    for (const r of todo) { const ok = !res.failed.includes(r.phone); r.why = ok ? '문자 보냄 ✓' : '문자 실패 ✗';
-      if (ok) await markSent(token, r.uid, { date: now.date, at: new Date(ms).toISOString(), to: r.phone }, fetchFn); }
+    const k = await kakaoAccess(token, fetchFn);
+    for (const r of todo) {
+      try { await kakaoMemo(k.access, kakaoText(r), (k.origin || base) + '/', fetchFn); r.why = '카톡 알림 보냄 ✓';
+        await markSent(token, r.uid, { date: now.date, at: new Date(ms).toISOString(), via: 'kakao' }, fetchFn); }
+      catch (e) { r.why = '카톡 실패 ✗ ' + e.message; }
+    }
   }
-  return { now, missing: miss, rows };
+  return { now, missing: miss, kakao, rows };
 }
 
 /* 원장님 로그인 확인: Firebase ID 토큰의 서명을 구글 공개 인증서로 직접 확인해요 (API 키 필요 없음) */
