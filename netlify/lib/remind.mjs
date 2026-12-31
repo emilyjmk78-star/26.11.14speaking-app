@@ -182,6 +182,8 @@ export async function runOnce({ dry = false, base = env('URL'), fetchFn = fetch,
   const rows = await decide(users, now, hasWeek, +env('SH_GRACE_MIN') || 60), todo = rows.filter(r => r.send);
   let kakao = null;
   try { kakao = !!(await getDoc(token, KAKAO_DOC, fetchFn))?.refresh; } catch { kakao = false; }
+  // 보낼 게 없는 날에도 하루 한 번(오전 9시대) 카카오 연결을 새로 고쳐 둬요 — 알림이 오래 없어도 2달 뒤에 연결이 끊기지 않게
+  if (!dry && kakao && !todo.length && now.min >= 540 && now.min < 570) { try { await kakaoAccess(token, fetchFn); } catch (e) { console.error('kakao keepalive', e.message); } }
   if (!dry && todo.length) {
     const k = await kakaoAccess(token, fetchFn);
     for (const r of todo) {
