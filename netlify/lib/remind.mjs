@@ -152,8 +152,8 @@ export function msgText(s, date) {
   return `[EJ영어] ${s.name} 학생, 오늘 ${koTime(s.shTime)} 쉐도잉 아직 시작 전이에요. 확인 부탁드려요!`;
 }
 /* hasWeek(n): 그 주 글이 사이트에 올라가 있는지 */
-export async function decide(users, now, hasWeek, graceMin = 60) {
-  const L = lessonDay(now.date), rows = [];
+export async function decide(users, now, hasWeek, graceMin = 60, forceL = null) {
+  const L = forceL || lessonDay(now.date), rows = [];
   for (const s of users) {
     if (!s.shLv || !s.name) continue;
     const row = { uid: s.uid, name: s.name, time: s.shTime || '', phone: s.parentPhone ? String(s.parentPhone).replace(/\D/g, '') : '' };
@@ -189,12 +189,14 @@ export async function sendSms(list, fetchFn = fetch) {
 }
 
 /* ---- 한 번 돌리기 (예약 실행 + 원장님 "지금 확인") ---- */
-export async function runOnce({ dry = false, base = env('URL'), fetchFn = fetch, ms = Date.now() } = {}) {
+// simulate: 원장님 시험용 — 오늘을 1주차 월요일로 치고 진짜 흐름대로 확인·발송해요. 알림 앞에 [시험]을 붙이고, 기록(마지막 알림)은 남기지 않아요.
+export async function runOnce({ dry = false, base = env('URL'), fetchFn = fetch, ms = Date.now(), simulate = false } = {}) {
   const miss = missingEnv(); if (miss.length && !dry) throw new Error('Netlify 환경 변수가 없어요: ' + miss.join(', '));
   if (!env('FIREBASE_SA_JSON')) throw new Error('Netlify 환경 변수가 없어요: FIREBASE_SA_JSON');
   const token = await googleToken(env('FIREBASE_SA_JSON'), fetchFn), users = await listUsers(token, fetchFn), now = seoulNow(ms);
   const weeks = {}, hasWeek = async n => (weeks[n] ??= base ? (await fetchFn(`${base}/shadowing/week${n}.js`, { method: 'HEAD' })).ok : n === 1);
-  const rows = await decide(users, now, hasWeek, +env('SH_GRACE_MIN') || 60), todo = rows.filter(r => r.send);
+  const rows = await decide(simulate ? users.map(u => u.shSmsLast?.date === now.date ? { ...u, shSmsLast: null } : u) : users, now, hasWeek, +env('SH_GRACE_MIN') || 60, simulate ? { week: 1, day: 1 } : null), todo = rows.filter(r => r.send);
+  const T = simulate ? '[시험] ' : '';
   let kakao = null;
   try { kakao = !!(await getDoc(token, KAKAO_DOC, fetchFn))?.refresh; } catch { kakao = false; }
   let topic = null; try { topic = await ntfyTopic(token, fetchFn, true); } catch (e) { console.error('ntfy topic', e.message); }
@@ -204,10 +206,10 @@ export async function runOnce({ dry = false, base = env('URL'), fetchFn = fetch,
     let k = null, kErr = ''; try { k = await kakaoAccess(token, fetchFn); } catch (e) { kErr = e.message; }
     for (const r of todo) {
       const done = [];
-      if (k) { try { await kakaoMemo(k.access, kakaoText(r), (k.origin || base) + '/', fetchFn); done.push('카톡'); } catch (e) { kErr = e.message; } }
-      if (topic) { try { await ntfySend(topic, `⏰ ${r.name} 쉐도잉 미시작`, `${r.name} 학생이 ${koTime(r.time)} 쉐도잉을 아직 시작 안 했어요. 카톡 나와의 채팅에서 학부모님께 보낼 문장을 복사하세요.`, (k?.origin || base) + '/', fetchFn); done.push('소리 알림'); } catch (e) { console.error(e.message); } }
+      if (k) { try { await kakaoMemo(k.access, T + kakaoText(r), (k.origin || base) + '/', fetchFn); done.push('카톡'); } catch (e) { kErr = e.message; } }
+      if (topic) { try { await ntfySend(topic, `${T}⏰ ${r.name} 쉐도잉 미시작`, `${r.name} 학생이 ${koTime(r.time)} 쉐도잉을 아직 시작 안 했어요. 카톡 나와의 채팅에서 학부모님께 보낼 문장을 복사하세요.`, (k?.origin || base) + '/', fetchFn); done.push('소리 알림'); } catch (e) { console.error(e.message); } }
       r.why = done.length ? done.join('·') + ' 보냄 ✓' : '알림 실패 ✗ ' + kErr;
-      if (done.length) await markSent(token, r.uid, { date: now.date, at: new Date(ms).toISOString(), via: done.join('+') }, fetchFn);
+      if (done.length && !simulate) await markSent(token, r.uid, { date: now.date, at: new Date(ms).toISOString(), via: done.join('+') }, fetchFn);
     }
   }
   return { now, missing: miss, kakao, ntfy: topic, rows };

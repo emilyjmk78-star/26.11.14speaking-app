@@ -2669,8 +2669,10 @@ function shSmsResHtml(j,mode){
   const ntfy=j.ntfy?'<p class="fb ok" style="margin:0">📳 ntfy 알림 이름: <b style="user-select:all;font-family:monospace;font-size:16px">'+esc(j.ntfy)+'</b><br><span class="meta">ntfy 앱 → + → 이 이름 입력 → Subscribe (서버는 기본 ntfy.sh 그대로)</span></p>':'';
   if(mode==='ntfyTest')return ntfy+'<p class="fb ok">✓ 소리 알림을 보냈어요. 아이폰 ntfy 앱 알림을 확인해 주세요.</p>';
   const rows=j.rows||[];
+  if(mode==='simulate'){const n=rows.filter(r=>r.send).length;return miss+'<p class="fb '+(n?'ok':'bad')+'" style="margin:0">🧪 실전 시험 결과 (1월 4일 월요일이라고 치고): '+(n?'<b>'+n+'명</b>에게 [시험] 알림을 보냈어요. 카톡 나와의 채팅과 ntfy를 확인하세요.':'알림 보낼 학생이 없었어요. 아래 이유를 보세요.')+'</p>'
+    +'<div class="chips">'+rows.map(r=>'<span class="pill '+(r.send?'p-no':'p-lr')+'">'+esc(r.name)+' · '+esc(r.why)+'</span>').join('')+'</div>';}
   return miss+ntfy+(j.kakao===false?'<p class="fb bad" style="margin:0">카카오가 아직 연결 안 됐어요. <b>카카오 연결하기</b>를 눌러 주세요.</p>':'')+'<p class="fb ok" style="margin:0">✓ 서버 연결됐어요. 지금 '+esc(j.now?j.now.date:'')+' 기준으로 학생별 상황이에요. (이 버튼은 알림을 보내지 않아요)</p>'
-    +(rows.length?'<div class="chips">'+rows.map(r=>'<span class="pill '+(r.send?'p-no':'p-lr')+'">'+esc(r.name)+' · '+esc(r.send?'지금이면 알림 보낼 차례':r.why)+'</span>').join('')+'</div>':'<p class="meta">레벨을 정한 학생이 없어요.</p>');
+    +(rows.length?'<div class="chips">'+rows.map(r=>'<span class="pill '+(r.send?'p-no':'p-lr')+'">'+esc(r.name)+' · '+esc(r.send&&mode!=='simulate'?'지금이면 알림 보낼 차례':r.why)+'</span>').join('')+'</div>':'<p class="meta">레벨을 정한 학생이 없어요.</p>');
 }
 function shSumHtml(sm,s){if(!sm)return'<span class="meta">아직 시작 안 함</span>';const st=s?shStars(s):null;return '<span class="meta">'+esc(sm.title||'')+' · 완료 '+sm.done+'/'+sm.total+'편'+(st?' · ⭐ '+st.stars+'개':'')+' · 도장 '+sm.stamps+'개'+(sm.avg!=null?' · 평균 쉐도잉율 '+sm.avg+'%':'')+(sm.weekly?' · 주간 라이팅 ✅':'')+'</span>'}
 /* 쉐도잉 열기: opt={name,uid,level,levels,teacher,readOnly,data,view} */
@@ -2723,6 +2725,8 @@ function shTeacherCard(){
     +'<div class="acts"><button class="btn main" data-act="shsms" data-v="kakaoUrl">카카오 연결하기</button><button class="btn" data-act="shsms" data-v="check">설정 확인 · 지금 상황 보기</button><button class="btn" data-act="shsms" data-v="test">내 카톡으로 테스트</button></div>'
     +'<p class="meta" style="margin-top:10px"><b>📳 소리 알림 (아이폰 ntfy 앱)</b> — 카톡 나와의 채팅은 소리가 안 나서, ntfy 앱으로 소리·진동 알림을 같이 보내요.<br>① App Store에서 <b>ntfy</b> 설치 → ② 아래 <b>알림 이름 보기</b>를 누르고 나온 이름을 앱의 <b>+</b> 에 입력해 구독 → ③ <b>소리 알림 테스트</b></p>'
     +'<div class="acts"><button class="btn" data-act="shsms" data-v="check">알림 이름 보기</button><button class="btn" data-act="shsms" data-v="ntfyTest">소리 알림 테스트</button></div>'
+    +'<p class="meta" style="margin-top:10px"><b>🧪 자동 알림 실전 시험</b> — 오늘을 1월 4일(월)이라고 치고, 진짜와 똑같이 학생 기록을 확인해서 알림을 보내 봐요. 알림 앞에 <b>[시험]</b>이 붙고, 학생 기록은 바뀌지 않아요.<br>방법: 시험할 학생의 ⏰ 시간을 <b>지금보다 1시간 넘게 이른 시간</b>(예: 지금 오후 6시면 오후 4:30)으로 저장 → 아래 버튼. 끝나면 진짜 시간으로 다시 저장하세요.</p>'
+    +'<div class="acts"><button class="btn" data-act="shsms" data-v="simulate">🧪 지금 실전 시험하기</button></div>'
     +(S.smsRes?S.smsRes:'')+'</details>'
     +(list.length?'<div class="units">'+list.map(s=>{const sm=s.shadow&&s.shadow.sum;const cur=(S.shWant&&S.shWant[s.uid])||s.shLv;return '<div class="hwrow"><div class="row"><b>'+esc(s.name)+'</b>'
       +'</div><div class="acts" style="gap:6px">'+(el?[['low','저학년'],['high','고학년'],['mid','중등']]:[['mid','중등'],['low','초등 저학년'],['high','초등 고학년']]).map(x=>'<button type="button" class="btn'+(cur===x[0]?' main':'')+'" style="padding:6px 12px;font-size:14px" data-act="shset" data-v="'+s.uid+':'+x[0]+'">'+(cur===x[0]?'✓ ':'')+x[1]+'</button>').join('')+'</div>'

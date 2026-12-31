@@ -24,6 +24,7 @@ export default async req => {
       await ntfySend(topic, '⏰ EJ 쉐도잉 알림 테스트', '소리가 났다면 설정 끝! 학생이 정한 시간에 시작하지 않으면 이렇게 알려 드려요.', origin + '/');
       return J({ ok: true, ntfy: topic, missing: [] });
     }
+    if (mode === 'simulate') return J(await runOnce({ dry: false, base: origin, simulate: true }));
     return J(await runOnce({ dry: mode !== 'run', base: origin }));
   } catch (e) { return J({ missing: miss, error: e.message }); }
 };
