@@ -126,6 +126,21 @@ export async function kakaoMemo(access, text, link, fetchFn = fetch) {
 }
 export const kakaoText = r => `⏰ ${r.name} 학생이 ${koTime(r.time)} 쉐도잉을 아직 시작 안 했어요.\n\n👇 학부모님께 보낼 문장 (길게 눌러 복사)\n${r.text}`;
 
+/* ---- ntfy: 원장님 아이폰에 소리·진동 알림 (나와의 채팅은 알림이 울리지 않아서) ----
+   알림 이름(topic)은 서버가 한 번 만들어 server/ntfy 에 저장해요. 아무도 짐작 못 하는 긴 글자예요. */
+const NTFY_DOC = 'server/ntfy';
+export async function ntfyTopic(token, fetchFn = fetch, create = true) {
+  const d = await getDoc(token, NTFY_DOC, fetchFn); if (d?.topic) return d.topic;
+  if (!create) return null;
+  const topic = 'ej-shadow-' + crypto.randomBytes(12).toString('hex');
+  await setDoc(token, NTFY_DOC, { topic, at: new Date().toISOString() }, fetchFn); return topic;
+}
+export async function ntfySend(topic, title, message, click, fetchFn = fetch) {
+  const r = await fetchFn('https://ntfy.sh/', { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ topic, title, message, priority: 4, tags: ['alarm_clock'], click }) });
+  if (!r.ok) throw new Error('ntfy 보내기 실패: ' + r.status);
+}
+
 /* ---- 누구에게 보낼지 ---- */
 export const phoneOk = p => /^01[016789]\d{7,8}$/.test(String(p || '').replace(/\D/g, ''));
 export function started(p, date) {
@@ -182,17 +197,20 @@ export async function runOnce({ dry = false, base = env('URL'), fetchFn = fetch,
   const rows = await decide(users, now, hasWeek, +env('SH_GRACE_MIN') || 60), todo = rows.filter(r => r.send);
   let kakao = null;
   try { kakao = !!(await getDoc(token, KAKAO_DOC, fetchFn))?.refresh; } catch { kakao = false; }
+  let topic = null; try { topic = await ntfyTopic(token, fetchFn, true); } catch (e) { console.error('ntfy topic', e.message); }
   // 보낼 게 없는 날에도 하루 한 번(오전 9시대) 카카오 연결을 새로 고쳐 둬요 — 알림이 오래 없어도 2달 뒤에 연결이 끊기지 않게
   if (!dry && kakao && !todo.length && now.min >= 540 && now.min < 570) { try { await kakaoAccess(token, fetchFn); } catch (e) { console.error('kakao keepalive', e.message); } }
   if (!dry && todo.length) {
-    const k = await kakaoAccess(token, fetchFn);
+    let k = null, kErr = ''; try { k = await kakaoAccess(token, fetchFn); } catch (e) { kErr = e.message; }
     for (const r of todo) {
-      try { await kakaoMemo(k.access, kakaoText(r), (k.origin || base) + '/', fetchFn); r.why = '카톡 알림 보냄 ✓';
-        await markSent(token, r.uid, { date: now.date, at: new Date(ms).toISOString(), via: 'kakao' }, fetchFn); }
-      catch (e) { r.why = '카톡 실패 ✗ ' + e.message; }
+      const done = [];
+      if (k) { try { await kakaoMemo(k.access, kakaoText(r), (k.origin || base) + '/', fetchFn); done.push('카톡'); } catch (e) { kErr = e.message; } }
+      if (topic) { try { await ntfySend(topic, `⏰ ${r.name} 쉐도잉 미시작`, `${r.name} 학생이 ${koTime(r.time)} 쉐도잉을 아직 시작 안 했어요. 카톡 나와의 채팅에서 학부모님께 보낼 문장을 복사하세요.`, (k?.origin || base) + '/', fetchFn); done.push('소리 알림'); } catch (e) { console.error(e.message); } }
+      r.why = done.length ? done.join('·') + ' 보냄 ✓' : '알림 실패 ✗ ' + kErr;
+      if (done.length) await markSent(token, r.uid, { date: now.date, at: new Date(ms).toISOString(), via: done.join('+') }, fetchFn);
     }
   }
-  return { now, missing: miss, kakao, rows };
+  return { now, missing: miss, kakao, ntfy: topic, rows };
 }
 
 /* 원장님 로그인 확인: Firebase ID 토큰의 서명을 구글 공개 인증서로 직접 확인해요 (API 키 필요 없음) */
