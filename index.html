@@ -2665,10 +2665,10 @@ const shKoTime=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return t;cons
 function shSmsResHtml(j,mode){
   const miss=(j.missing||[]).length?'<p class="fb bad" style="margin:0">아직 Netlify에 넣지 않은 키: <b>'+j.missing.map(esc).join(', ')+'</b></p>':'';
   if(j.error)return miss+'<p class="fb bad">'+esc(j.error)+'</p>';
-  if(mode==='test')return '<p class="fb ok">✓ 테스트 문자를 보냈어요. 원장님 휴대폰을 확인해 주세요.</p>';
+  if(mode==='test')return '<p class="fb ok">✓ 테스트 카톡을 보냈어요. 원장님 카톡 <b>나와의 채팅</b>을 확인해 주세요.</p>';
   const rows=j.rows||[];
-  return miss+'<p class="fb ok" style="margin:0">✓ 연결됐어요. 지금 '+esc(j.now?j.now.date:'')+' 기준으로 학생별 상황이에요. (이 버튼은 문자를 보내지 않아요)</p>'
-    +(rows.length?'<div class="chips">'+rows.map(r=>'<span class="pill '+(r.send?'p-no':'p-lr')+'">'+esc(r.name)+' · '+esc(r.send?'지금이면 문자 보낼 차례':r.why)+'</span>').join('')+'</div>':'<p class="meta">레벨을 정한 학생이 없어요.</p>');
+  return miss+(j.kakao===false?'<p class="fb bad" style="margin:0">카카오가 아직 연결 안 됐어요. <b>카카오 연결하기</b>를 눌러 주세요.</p>':'')+'<p class="fb ok" style="margin:0">✓ 서버 연결됐어요. 지금 '+esc(j.now?j.now.date:'')+' 기준으로 학생별 상황이에요. (이 버튼은 알림을 보내지 않아요)</p>'
+    +(rows.length?'<div class="chips">'+rows.map(r=>'<span class="pill '+(r.send?'p-no':'p-lr')+'">'+esc(r.name)+' · '+esc(r.send?'지금이면 알림 보낼 차례':r.why)+'</span>').join('')+'</div>':'<p class="meta">레벨을 정한 학생이 없어요.</p>');
 }
 function shSumHtml(sm,s){if(!sm)return'<span class="meta">아직 시작 안 함</span>';const st=s?shStars(s):null;return '<span class="meta">'+esc(sm.title||'')+' · 완료 '+sm.done+'/'+sm.total+'편'+(st?' · ⭐ '+st.stars+'개':'')+' · 도장 '+sm.stamps+'개'+(sm.avg!=null?' · 평균 쉐도잉율 '+sm.avg+'%':'')+(sm.weekly?' · 주간 라이팅 ✅':'')+'</span>'}
 /* 쉐도잉 열기: opt={name,uid,level,levels,teacher,readOnly,data,view} */
@@ -2716,14 +2716,14 @@ function shTeacherCard(){
     +'<div class="acts"><input type="password" id="sh_key" autocomplete="off" placeholder="AIza..." style="flex:1;min-width:180px"><button class="btn main" data-act="shkey">저장</button></div>'
     +(S.shMsg?'<p class="meta">'+esc(S.shMsg)+'</p>':'')+'</details>'
     +(S.shMsg?'<p class="fb bad" style="margin:0">'+esc(S.shMsg)+'</p>':'')
-    +'<details'+(S.smsOpen?' open':'')+'><summary><b>📱 자동 문자 알림</b> <span class="meta">정한 시간 + 1시간까지 시작 안 하면 학부모님께 문자</span></summary>'
-    +'<p class="meta">아래 학생마다 ⏰ 시간과 📱 학부모 번호를 넣고 저장하세요. 월~금 30분마다 자동으로 확인해서, 그날 한 번만 보내요.</p>'
-    +'<div class="acts"><button class="btn main" data-act="shsms" data-v="check">설정 확인 · 지금 상황 보기</button><button class="btn" data-act="shsms" data-v="test">내 휴대폰으로 테스트 문자</button></div>'
+    +'<details'+(S.smsOpen?' open':'')+'><summary><b>💬 카톡 알림 (원장님께)</b> <span class="meta">정한 시간 + 1시간까지 시작 안 하면 원장님 카톡으로</span></summary>'
+    +'<p class="meta">아래 학생마다 ⏰ 시간을 넣고 저장하세요. 월~금 30분마다 자동으로 확인해서, 그날 한 번만 원장님 카톡 <b>나와의 채팅</b>으로 보내요. 학부모님께 보낼 문장이 같이 오니 복사해서 보내시면 돼요.</p>'
+    +'<div class="acts"><button class="btn main" data-act="shsms" data-v="kakaoUrl">카카오 연결하기</button><button class="btn" data-act="shsms" data-v="check">설정 확인 · 지금 상황 보기</button><button class="btn" data-act="shsms" data-v="test">내 카톡으로 테스트</button></div>'
     +(S.smsRes?S.smsRes:'')+'</details>'
     +(list.length?'<div class="units">'+list.map(s=>{const sm=s.shadow&&s.shadow.sum;const cur=(S.shWant&&S.shWant[s.uid])||s.shLv;return '<div class="hwrow"><div class="row"><b>'+esc(s.name)+'</b>'
       +'</div><div class="acts" style="gap:6px">'+(el?[['low','저학년'],['high','고학년'],['mid','중등']]:[['mid','중등'],['low','초등 저학년'],['high','초등 고학년']]).map(x=>'<button type="button" class="btn'+(cur===x[0]?' main':'')+'" style="padding:6px 12px;font-size:14px" data-act="shset" data-v="'+s.uid+':'+x[0]+'">'+(cur===x[0]?'✓ ':'')+x[1]+'</button>').join('')+'</div>'
       +'<div class="acts" style="gap:6px;align-items:center"><span class="meta">⏰</span><input type="time" id="sht_'+s.uid+'" value="'+esc(s.shTime||'')+'" style="width:120px"><span class="meta">📱 학부모</span><input type="tel" id="shp_'+s.uid+'" value="'+esc(s.parentPhone||'')+'" placeholder="010-0000-0000" style="width:150px"><button type="button" class="btn" style="padding:6px 12px;font-size:14px" data-act="shtime" data-v="'+s.uid+'">저장</button></div>'
-      +(s.shSmsLast&&s.shSmsLast.date?'<p class="meta" style="margin:2px 0">📨 마지막 문자: '+esc(s.shSmsLast.date)+'</p>':'')
+      +(s.shSmsLast&&s.shSmsLast.date?'<p class="meta" style="margin:2px 0">💬 마지막 알림: '+esc(s.shSmsLast.date)+'</p>':'')
       +(S.shSt&&S.shSt[s.uid]?'<p class="meta" style="margin:2px 0;font-weight:700">'+esc(S.shSt[s.uid])+'</p>':'')
       +(cur?'':'<p class="meta" style="margin:2px 0">⬆ 레벨을 눌러 정해 주세요'+(el?' (안 정하면 학생이 처음 들어올 때 직접 골라요)':'')+'</p>')
       +'<div class="row">'+shSumHtml(sm,s)+(s.shadow?'<button class="btn link" data-act="shview" data-v="'+s.uid+'">기록·학부모 리포트</button>':'')+'</div></div>'}).join('')+'</div>':'<p class="meta">학생이 없어요.</p>')
@@ -2740,7 +2740,7 @@ function shAct(a,v){
       .catch(e=>{S.shSt[v]='❌ 저장 실패 ('+((e&&e.code)||'오류')+')';render()});return}
   if(a==='shsms'){S.smsOpen=true;S.smsRes='<p class="meta">⏳ 확인하는 중…</p>';render();
     auth.currentUser.getIdToken().then(tk=>fetch('/.netlify/functions/sh-sms',{method:'POST',headers:{authorization:'Bearer '+tk,'content-type':'application/json'},body:JSON.stringify({mode:v})}))
-      .then(r=>r.json().catch(()=>({error:'서버 응답을 읽지 못했어요 ('+r.status+')'}))).then(j=>{S.smsRes=shSmsResHtml(j,v);render()})
+      .then(r=>r.json().catch(()=>({error:'서버 응답을 읽지 못했어요 ('+r.status+')'}))).then(j=>{if(v==='kakaoUrl'&&j.url){location.href=j.url;return}S.smsRes=shSmsResHtml(j,v);render()})
       .catch(e=>{S.smsRes='<p class="fb bad">연결하지 못했어요: '+esc(e.message||String(e))+'</p>';render()});return}
   if(a==='shpcopy'||a==='shpsent'){const q=String(v).split('|'),s=DB.students.find(x=>x.uid===q[0]);if(!s)return;
     if(a==='shpcopy'){copyText(shParentMsg(s,q[1])).then(o=>{S.cmsg=o?'복사했어요. 카톡에 붙여넣으세요.':'복사하지 못했어요.';render()});return}
